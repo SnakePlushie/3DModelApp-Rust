@@ -1,5 +1,5 @@
-use super::app::App;
-use super::window_manager::WindowManager;
+use super::application::app::App;
+use super::application::window_manager::WindowManager;
 
 use std::sync::Arc;
 use winit::{
