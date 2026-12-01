@@ -8,6 +8,7 @@ use crate::r#in::{
     presenters::{presenter::Presenter, vertex::get_vertices_presenter::GetVerticesPresenter},
 };
 
+#[derive(Clone)]
 pub struct VertexService {
     get_vertices_use_case: GetVerticesUseCase,
     get_vertices_presenter: GetVerticesPresenter,

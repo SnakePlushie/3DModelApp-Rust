@@ -1,4 +1,4 @@
-use super::super::window_manager::WindowManager;
+use crate::r#in::controllers::application_controller::application::helpers::application_manager::ApplicationManager;
 
 use log::error;
 use winit::{
@@ -29,13 +29,13 @@ impl KeyMapper {
     pub fn to_window_action(
         &self,
         event: &KeyEvent,
-        window_manager: &mut WindowManager,
+        application_manager: &mut ApplicationManager,
     ) -> Result<bool, String> {
         let (code, key_state) = self.get_code_and_state(event)?;
 
         match (code, key_state.is_pressed()) {
             (KeyCode::Escape, true) => {
-                window_manager.request_close();
+                application_manager.request_close();
                 Ok(true)
             }
             _ => Ok(false),

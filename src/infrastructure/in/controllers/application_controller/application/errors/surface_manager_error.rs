@@ -8,6 +8,7 @@ use crate::r#in::controllers::application_controller::application::errors::gpu_h
 pub enum SurfaceManagerError {
     CreateSurfaceError(CreateSurfaceError),
     SurfaceConfigurationNotInitializedError,
+    WindowManagerNotSetError,
     GPUHandlerError(GPUHandlerError),
     InvalidPhysicalSizeError,
 }
@@ -20,6 +21,9 @@ impl Display for SurfaceManagerError {
             }
             Self::SurfaceConfigurationNotInitializedError => {
                 write!(f, "Surface configuration was not initialized")
+            }
+            Self::WindowManagerNotSetError => {
+                write!(f, "window manager was not set")
             }
             Self::GPUHandlerError(error) => {
                 write!(f, "GPUHandlerError: {}", error.to_string())
@@ -54,6 +58,12 @@ mod tests {
             error.to_string(),
             "Surface configuration was not initialized"
         );
+    }
+
+    #[test]
+    fn window_manager_not_set_error_to_string_test() {
+        let error = SurfaceManagerError::WindowManagerNotSetError;
+        assert_eq!(error.to_string(), "window manager was not set");
     }
 
     #[test]

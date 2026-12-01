@@ -13,33 +13,34 @@ use crate::r#in::{
 pub struct Renderer {
     render_pipeline: RenderPipeline, // Defines the GPU rendering pipeline. Describes shaders, vertex formats, primitive assembly, etc.
     vertex_buffer: Buffer,
-    gpu_handler: GPUHandler,
+    gpu_handler: Rc<RefCell<GPUHandler>>,
     surface_manager: Rc<RefCell<SurfaceManager>>,
 }
 
 impl Renderer {
     pub fn new(
-        gpu_handler: GPUHandler,
+        gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        mut vertex_service: VertexService,
+        vertex_service: &mut VertexService,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {
             let surface_manager_ref = surface_manager.borrow();
             let surface_configuration = surface_manager_ref.get_surface_configuration()?;
-            render_pipeline =
-                Self::get_render_pipeline(gpu_handler.get_device()?, &surface_configuration.format);
+            render_pipeline = Self::get_render_pipeline(
+                gpu_handler.borrow().get_device()?,
+                &surface_configuration.format,
+            );
         }
 
         let output = vertex_service.get_vertices();
-        let vertex_buffer =
-            gpu_handler
-                .get_device()?
-                .create_buffer_init(&wgpu::util::BufferInitDescriptor {
-                    label: Some("Vertex Buffer"),
-                    contents: bytemuck::cast_slice(&output.value.as_slice()),
-                    usage: wgpu::BufferUsages::VERTEX,
-                });
+        let vertex_buffer = gpu_handler.borrow().get_device()?.create_buffer_init(
+            &wgpu::util::BufferInitDescriptor {
+                label: Some("Vertex Buffer"),
+                contents: bytemuck::cast_slice(&output.value.as_slice()),
+                usage: wgpu::BufferUsages::VERTEX,
+            },
+        );
 
         Ok(Self {
             render_pipeline,
@@ -70,20 +71,26 @@ impl Renderer {
             .create_view(&wgpu::TextureViewDescriptor::default());
 
         // Map command to gpu understandable
-        let mut encoder = self.gpu_handler.get_device()?.create_command_encoder(
-            &wgpu::CommandEncoderDescriptor {
+        let mut encoder = self
+            .gpu_handler
+            .borrow()
+            .get_device()?
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("Render Encoder"),
-            },
-        );
+            });
 
         // Has method for the drawing
         self.set_render_pass(&mut encoder, &view);
 
         // submit will accept anything that implements IntoIter
         self.gpu_handler
+            .borrow()
             .get_queue()?
             .submit(std::iter::once(encoder.finish())); // submit commands for the gpu
-        self.gpu_handler.get_queue()?.present(surface_texture); // display the frame
+        self.gpu_handler
+            .borrow()
+            .get_queue()?
+            .present(surface_texture); // display the frame
 
         Ok(())
     }

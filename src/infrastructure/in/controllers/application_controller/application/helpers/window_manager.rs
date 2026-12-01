@@ -1,5 +1,5 @@
 use std::{cell::RefCell, rc::Rc, sync::Arc};
-use winit::window::Window;
+use winit::{dpi::PhysicalSize, window::Window};
 
 use crate::r#in::controllers::application_controller::application::{
     errors::{gpu_handler_error::GPUHandlerError, surface_manager_error::SurfaceManagerError},
@@ -27,8 +27,13 @@ impl WindowManager {
 
     /// Resize the window
     pub fn resize(&mut self, width: u32, height: u32) -> Result<(), SurfaceManagerError> {
+        self.window.request_redraw();
         self.surface_manager.borrow_mut().resize(width, height)?;
         Ok(())
+    }
+
+    pub fn get_size(&self) -> PhysicalSize<u32> {
+        self.window.inner_size()
     }
 
     /// Request close the window

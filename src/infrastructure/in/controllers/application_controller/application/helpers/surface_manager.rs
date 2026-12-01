@@ -1,5 +1,5 @@
-use log::info;
-use std::sync::Arc;
+use log::{error, info};
+use std::{cell::RefCell, rc::Rc, sync::Arc};
 use wgpu::{
     CurrentSurfaceTexture, Surface, SurfaceColorSpace, SurfaceConfiguration, SurfaceTexture,
     TextureUsages,
@@ -7,22 +7,26 @@ use wgpu::{
 use winit::{dpi::PhysicalSize, window::Window};
 
 use crate::r#in::controllers::application_controller::application::{
-    errors::{gpu_handler_error::GPUHandlerError, surface_manager_error::SurfaceManagerError},
-    helpers::gpu_handler::GPUHandler,
+    errors::surface_manager_error::SurfaceManagerError,
+    helpers::{gpu_handler::GPUHandler, window_manager::WindowManager},
 };
 
 pub struct SurfaceManager {
     surface: Surface<'static>, // Connection between the application window and the GPU. Defines the area where rendered images will be displayed.
     surface_configuration: Option<SurfaceConfiguration>,
     is_surface_configured: bool,
-    window: Arc<Window>,
-    gpu_handler: GPUHandler,
+    window_manager: Option<Rc<RefCell<WindowManager>>>,
+    gpu_handler: Rc<RefCell<GPUHandler>>,
 }
 
 impl SurfaceManager {
     /// SurfaceManager constructor
-    pub fn new(gpu_handler: GPUHandler, window: Arc<Window>) -> Result<Self, SurfaceManagerError> {
+    pub fn new(
+        gpu_handler: Rc<RefCell<GPUHandler>>,
+        window: Arc<Window>,
+    ) -> Result<Self, SurfaceManagerError> {
         let surface = gpu_handler
+            .borrow()
             .get_wgpu_instance()
             .create_surface(window.clone())?;
 
@@ -30,18 +34,27 @@ impl SurfaceManager {
             surface,
             surface_configuration: None,
             is_surface_configured: false,
-            window,
+            window_manager: None,
             gpu_handler,
         })
     }
 
+    pub fn set_window_manager(&mut self, window_manager: Rc<RefCell<WindowManager>>) {
+        self.window_manager = Some(window_manager);
+    }
+
     /// Init for the surface configuration
-    pub fn init_surface_configuration(&mut self) -> Result<(), GPUHandlerError> {
-        let size: PhysicalSize<u32> = self.window.inner_size();
+    pub fn init_surface_configuration(&mut self) -> Result<(), SurfaceManagerError> {
+        let window_manager = self
+            .window_manager
+            .as_mut()
+            .ok_or(SurfaceManagerError::WindowManagerNotSetError)?;
+
+        let size: PhysicalSize<u32> = window_manager.borrow().get_size();
 
         let surface_capabilities = self
             .get_surface()
-            .get_capabilities(self.gpu_handler.get_gpu_adapter()?);
+            .get_capabilities(self.gpu_handler.borrow().get_gpu_adapter()?);
 
         // Shader code in this tutorial assumes an sRGB surface texture. Using a different
         // one will result in all the colors coming out darker. If you want to support non
@@ -70,7 +83,7 @@ impl SurfaceManager {
     }
 
     /// Getter for the window surface
-    pub fn get_surface(&self) -> &Surface {
+    pub fn get_surface(&self) -> &Surface<'_> {
         &self.surface
     }
 
@@ -99,7 +112,9 @@ impl SurfaceManager {
                 return None;
             }
             CurrentSurfaceTexture::Outdated => {
-                self.configure_surface();
+                if let Err(error) = self.configure_surface() {
+                    error!("get surface texture error :{}", error.to_string());
+                }
                 return None;
             }
             CurrentSurfaceTexture::Lost => {
@@ -128,7 +143,7 @@ impl SurfaceManager {
 
     pub fn configure_surface(&mut self) -> Result<(), SurfaceManagerError> {
         self.surface.configure(
-            self.gpu_handler.get_device()?,
+            self.gpu_handler.borrow().get_device()?,
             self.get_surface_configuration()?,
         );
         self.is_surface_configured = true;

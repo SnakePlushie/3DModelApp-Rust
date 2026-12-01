@@ -5,7 +5,7 @@ use wgpu::{
 };
 
 use crate::r#in::controllers::application_controller::application::errors::gpu_handler_error::GPUHandlerError;
-#[derive(Clone)]
+
 pub struct GPUHandler {
     instance: Instance, // Entry point to the GPU API. Manages GPU instances and adapters. Discovers and manages GPU backends.
     adapter: Option<Adapter>, // physical GPU
