@@ -1,7 +1,7 @@
 use infrastructure::r#in::{
     controllers::application_controller::application::{
         app::App,
-        mapper::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
+        mappers::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
     },
     services::vertex::vertex_service::VertexService,
 };

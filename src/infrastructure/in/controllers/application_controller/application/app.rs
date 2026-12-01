@@ -4,7 +4,7 @@ use winit::event_loop::ActiveEventLoop;
 use crate::r#in::controllers::application_controller::application::helpers::application_manager::ApplicationManager;
 use crate::r#in::services::vertex::vertex_service::VertexService;
 
-use super::mapper::window_event_mapper::WindowEventMapper;
+use super::mappers::window_event_mapper::WindowEventMapper;
 
 pub struct App {
     application_manager: Option<ApplicationManager>,
