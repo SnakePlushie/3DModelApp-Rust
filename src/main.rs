@@ -1,8 +1,10 @@
+use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use infrastructure::r#in::{
     controllers::application_controller::application::{
         app::App,
         mappers::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
     },
+    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
     services::vertex::vertex_service::VertexService,
 };
 
@@ -20,7 +22,11 @@ fn start() -> Result<(), EventLoopError> {
 
     let key_mapper = KeyMapper;
     let window_event_mapper = WindowEventMapper::new(key_mapper);
-    let vertex_service = VertexService::new();
+
+    let get_vertices_use_case = GetVerticesUseCase;
+    let get_vertices_presenter = GetVerticesPresenter::new();
+    let vertex_service = VertexService::new(get_vertices_use_case, get_vertices_presenter);
+
     let mut app = App::new(window_event_mapper, vertex_service);
 
     event_loop.run_app(&mut app)?;

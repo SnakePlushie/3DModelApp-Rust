@@ -15,10 +15,13 @@ pub struct VertexService {
 }
 
 impl VertexService {
-    pub fn new() -> Self {
+    pub fn new(
+        get_vertices_use_case: GetVerticesUseCase,
+        get_vertices_presenter: GetVerticesPresenter,
+    ) -> Self {
         Self {
-            get_vertices_use_case: GetVerticesUseCase,
-            get_vertices_presenter: GetVerticesPresenter::new(),
+            get_vertices_use_case,
+            get_vertices_presenter,
         }
     }
 

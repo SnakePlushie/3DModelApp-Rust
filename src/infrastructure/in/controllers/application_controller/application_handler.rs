@@ -15,10 +15,17 @@ impl ApplicationHandler<ApplicationManager> for App {
         let window = Arc::new(event_loop.create_window(window_attributes).unwrap());
 
         // We use pollster to await the window creation
-        self.set_application_manager(Some(pollster::block_on(ApplicationManager::new(
+        let result = pollster::block_on(ApplicationManager::create(
             window,
             &mut self.get_vertex_service(),
-        ))));
+        ));
+
+        let (renderer, window_manager) = match result {
+            Ok(result) => result,
+            Err(error) => panic!("{}", &error.to_string()),
+        };
+
+        self.set_application_manager(Some(ApplicationManager::new(renderer, window_manager)));
     }
 
     #[allow(unused_mut)]

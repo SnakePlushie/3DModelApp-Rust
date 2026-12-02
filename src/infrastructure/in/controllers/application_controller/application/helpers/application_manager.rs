@@ -20,18 +20,16 @@ pub struct ApplicationManager {
 }
 
 impl ApplicationManager {
-    pub async fn new(window: Arc<Window>, vertex_service: &mut VertexService) -> Self {
-        let result = Self::create(window, vertex_service).await;
-
-        match result {
-            Ok(application_manager) => application_manager,
-            Err(error) => panic!("{}", &error.to_string()),
+    pub fn new(renderer: Renderer, window_manager: Rc<RefCell<WindowManager>>) -> Self {
+        Self {
+            renderer,
+            window_manager,
         }
     }
     pub async fn create(
         window: Arc<Window>,
         vertex_service: &mut VertexService,
-    ) -> Result<Self, ApplicationManagerError> {
+    ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
         let gpu_handler = Rc::new(RefCell::new(GPUHandler::new()));
@@ -59,10 +57,7 @@ impl ApplicationManager {
 
         let renderer = Renderer::new(gpu_handler, Rc::clone(&surface_manager), vertex_service)?;
 
-        Ok(Self {
-            renderer,
-            window_manager,
-        })
+        Ok((renderer, window_manager))
     }
 
     /// Getter for is close requested

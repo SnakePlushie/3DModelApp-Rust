@@ -638,7 +638,6 @@ dependencies = [
  "domain",
  "env_logger",
  "log",
- "mockall",
  "pollster",
  "wgpu",
  "winit",
