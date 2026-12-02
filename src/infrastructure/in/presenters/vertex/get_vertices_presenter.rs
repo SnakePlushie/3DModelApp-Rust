@@ -37,3 +37,7 @@ impl Presenter<GetVerticesDto, GetVerticesOutput> for GetVerticesPresenter {
             .ok_or(PresenterError::OutputNotInitializedError)
     }
 }
+
+#[cfg(test)]
+#[path = "../../../test/unit/in/presenters/vertex/get_vertices_presenter_test.rs"]
+pub mod tests;
