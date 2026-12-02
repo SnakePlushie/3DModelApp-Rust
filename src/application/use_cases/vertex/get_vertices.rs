@@ -10,7 +10,7 @@ use crate::{
     },
 };
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GetVerticesUseCase;
 
 impl GetVerticesInterface for GetVerticesUseCase {
@@ -57,3 +57,7 @@ impl GetVerticesInterface for GetVerticesUseCase {
         presenter.present(GetVerticesDto { vertices })
     }
 }
+
+#[cfg(test)]
+#[path = "../../test/unit/use_cases/vertex/get_vertices_test.rs"]
+mod tests;
