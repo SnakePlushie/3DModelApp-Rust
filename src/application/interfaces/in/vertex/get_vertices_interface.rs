@@ -3,5 +3,5 @@ use crate::{
 };
 
 pub trait GetVerticesInterface {
-    fn execute(&self, presenter: &mut impl Presenter<GetVerticesDto>);
+    fn execute<T: Presenter<GetVerticesDto>>(&self, presenter: &mut T);
 }

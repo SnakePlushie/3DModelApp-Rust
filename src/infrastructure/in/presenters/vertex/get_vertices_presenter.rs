@@ -7,7 +7,7 @@ use application::{
     interfaces::r#in::presenter_core::Presenter as PresenterCore,
 };
 
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct GetVerticesPresenter {
     output: Option<GetVerticesOutput>,
 }

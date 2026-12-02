@@ -9,7 +9,7 @@ fn get_vertices_test() {
     let use_case = GetVerticesUseCase;
 
     // Expect
-    presenter.expect_present().once().times(1).returning(|_| ());
+    presenter.expect_present().once().returning(|_| ());
 
     // Act
     use_case.execute(&mut presenter);

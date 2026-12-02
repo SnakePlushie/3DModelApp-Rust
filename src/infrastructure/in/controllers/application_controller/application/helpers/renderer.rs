@@ -1,12 +1,15 @@
-use log::info;
+use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
+use log::{error, info};
 use std::{cell::RefCell, rc::Rc};
 use wgpu::{Buffer, RenderPipeline, TextureFormat, util::DeviceExt};
 
+use crate::r#in::controllers::application_controller::application::{
+    errors::renderer_error::RendererError,
+    helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
+};
 use crate::r#in::{
-    controllers::application_controller::application::{
-        errors::renderer_error::RendererError,
-        helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
-    },
+    output::vertex::get_vertices_output::GetVerticesOutput,
+    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
     services::vertex::get_vertices_service::GetVerticesService,
 };
 
@@ -21,7 +24,7 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        get_vertices_service: &mut GetVerticesService,
+        get_vertices_service: &mut GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {
@@ -33,7 +36,11 @@ impl Renderer {
             );
         }
 
-        let output = get_vertices_service.get_vertices();
+        let output = get_vertices_service.get_vertices().unwrap_or_else(|error| {
+            error!("{}", error.to_string());
+            return GetVerticesOutput { value: vec![] };
+        });
+
         let vertex_buffer = gpu_handler.borrow().get_device()?.create_buffer_init(
             &wgpu::util::BufferInitDescriptor {
                 label: Some("Vertex Buffer"),

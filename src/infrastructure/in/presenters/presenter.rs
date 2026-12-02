@@ -1,7 +1,7 @@
-use application::interfaces::r#in::presenter_core::Presenter as PresenterCore;
+use application::{dto::dto::Dto, interfaces::r#in::presenter_core::Presenter as PresenterCore};
 
-use crate::r#in::presenters::errors::presenter_error::PresenterError;
+use crate::r#in::{output::output::Output, presenters::errors::presenter_error::PresenterError};
 
-pub trait Presenter<T, U>: PresenterCore<T> {
-    fn get_output(&self) -> Result<U, PresenterError>;
+pub trait Presenter<D: Dto, O: Output>: PresenterCore<D> {
+    fn get_output(&self) -> Result<O, PresenterError>;
 }
