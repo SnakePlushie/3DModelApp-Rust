@@ -2,29 +2,29 @@ use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
 
 use crate::r#in::controllers::application_controller::application::helpers::application_manager::ApplicationManager;
-use crate::r#in::services::vertex::vertex_service::VertexService;
+use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 
 use super::mappers::window_event_mapper::WindowEventMapper;
 
 pub struct App {
     application_manager: Option<ApplicationManager>,
     window_event_mapper: WindowEventMapper,
-    vertex_service: VertexService,
+    get_vertices_service: GetVerticesService,
 }
 
 impl App {
     /// WindowEventMapper constructor
-    pub fn new(window_event_mapper: WindowEventMapper, vertex_service: VertexService) -> Self {
+    pub fn new(window_event_mapper: WindowEventMapper, get_vertices_service: GetVerticesService) -> Self {
         Self {
             application_manager: None,
             window_event_mapper,
-            vertex_service,
+            get_vertices_service,
         }
     }
 
     /// Getter for the verte service
-    pub fn get_vertex_service(&self) -> VertexService {
-        self.vertex_service.clone()
+    pub fn get_get_vertices_service(&self) -> GetVerticesService {
+        self.get_vertices_service.clone()
     }
 
     /// Setter for a application manager

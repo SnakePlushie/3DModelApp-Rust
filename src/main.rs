@@ -5,7 +5,7 @@ use infrastructure::r#in::{
         mappers::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
     },
     presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
-    services::vertex::vertex_service::VertexService,
+    services::vertex::get_vertices_service::GetVerticesService,
 };
 
 use winit::{error::EventLoopError, event_loop::EventLoop};
@@ -25,9 +25,10 @@ fn start() -> Result<(), EventLoopError> {
 
     let get_vertices_use_case = GetVerticesUseCase;
     let get_vertices_presenter = GetVerticesPresenter::new();
-    let vertex_service = VertexService::new(get_vertices_use_case, get_vertices_presenter);
+    let get_vertices_service =
+        GetVerticesService::new(get_vertices_use_case, get_vertices_presenter);
 
-    let mut app = App::new(window_event_mapper, vertex_service);
+    let mut app = App::new(window_event_mapper, get_vertices_service);
 
     event_loop.run_app(&mut app)?;
 

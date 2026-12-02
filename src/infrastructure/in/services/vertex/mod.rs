@@ -1,1 +1,1 @@
-pub mod vertex_service;
+pub mod get_vertices_service;

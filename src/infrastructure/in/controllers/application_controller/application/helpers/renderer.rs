@@ -7,7 +7,7 @@ use crate::r#in::{
         errors::renderer_error::RendererError,
         helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
     },
-    services::vertex::vertex_service::VertexService,
+    services::vertex::get_vertices_service::GetVerticesService,
 };
 
 pub struct Renderer {
@@ -21,7 +21,7 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        vertex_service: &mut VertexService,
+        get_vertices_service: &mut GetVerticesService,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {
@@ -33,7 +33,7 @@ impl Renderer {
             );
         }
 
-        let output = vertex_service.get_vertices();
+        let output = get_vertices_service.get_vertices();
         let vertex_buffer = gpu_handler.borrow().get_device()?.create_buffer_init(
             &wgpu::util::BufferInitDescriptor {
                 label: Some("Vertex Buffer"),

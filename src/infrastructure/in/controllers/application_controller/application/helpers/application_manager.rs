@@ -11,7 +11,7 @@ use crate::r#in::{
             window_manager::WindowManager,
         },
     },
-    services::vertex::vertex_service::VertexService,
+    services::vertex::get_vertices_service::GetVerticesService,
 };
 
 pub struct ApplicationManager {
@@ -28,7 +28,7 @@ impl ApplicationManager {
     }
     pub async fn create(
         window: Arc<Window>,
-        vertex_service: &mut VertexService,
+        get_vertices_service: &mut GetVerticesService,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
@@ -55,7 +55,7 @@ impl ApplicationManager {
 
         surface_manager.borrow_mut().init_surface_configuration()?;
 
-        let renderer = Renderer::new(gpu_handler, Rc::clone(&surface_manager), vertex_service)?;
+        let renderer = Renderer::new(gpu_handler, Rc::clone(&surface_manager), get_vertices_service)?;
 
         Ok((renderer, window_manager))
     }

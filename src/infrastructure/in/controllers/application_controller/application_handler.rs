@@ -17,7 +17,7 @@ impl ApplicationHandler<ApplicationManager> for App {
         // We use pollster to await the window creation
         let result = pollster::block_on(ApplicationManager::create(
             window,
-            &mut self.get_vertex_service(),
+            &mut self.get_get_vertices_service(),
         ));
 
         let (renderer, window_manager) = match result {
