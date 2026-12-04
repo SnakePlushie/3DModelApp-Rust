@@ -64,7 +64,7 @@ impl ApplicationManager {
         let renderer = Renderer::new(
             gpu_handler,
             Rc::clone(&surface_manager),
-            get_vertices_service,
+            get_vertices_service.clone(),
         )?;
 
         Ok((renderer, window_manager))

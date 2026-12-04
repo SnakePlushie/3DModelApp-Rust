@@ -1,19 +1,23 @@
 use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use log::{error, info};
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, mem::size_of, rc::Rc};
 use wgpu::{
-    BlendState, Buffer, BufferUsages, Color, ColorTargetState, ColorWrites, CommandEncoder,
-    CommandEncoderDescriptor, Device, Face, FragmentState, FrontFace, LoadOp, MultisampleState,
-    Operations, PipelineCompilationOptions, PipelineLayoutDescriptor, PolygonMode, PrimitiveState,
-    PrimitiveTopology, RenderPassColorAttachment, RenderPassDescriptor, RenderPipeline,
-    RenderPipelineDescriptor, ShaderModuleDescriptor, ShaderSource, StoreOp, TextureFormat,
-    TextureView, TextureViewDescriptor, VertexState,
+    BlendState, Buffer, BufferAddress, BufferUsages, Color, ColorTargetState, ColorWrites,
+    CommandEncoder, CommandEncoderDescriptor, Device, Face, FragmentState, FrontFace, LoadOp,
+    MultisampleState, Operations, PipelineCompilationOptions, PipelineLayoutDescriptor,
+    PolygonMode, PrimitiveState, PrimitiveTopology, RenderPassColorAttachment,
+    RenderPassDescriptor, RenderPipeline, RenderPipelineDescriptor, ShaderModuleDescriptor,
+    ShaderSource, StoreOp, TextureFormat, TextureView, TextureViewDescriptor, VertexAttribute,
+    VertexBufferLayout, VertexFormat, VertexState, VertexStepMode,
     util::{BufferInitDescriptor, DeviceExt},
 };
 
-use crate::r#in::controllers::application_controller::application::{
-    errors::renderer_error::RendererError,
-    helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
+use crate::r#in::{
+    controllers::application_controller::application::{
+        errors::renderer_error::RendererError,
+        helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
+    },
+    output::vertex::vertex_output::VertexOutput,
 };
 use crate::r#in::{
     output::vertex::get_vertices_output::GetVerticesOutput,
@@ -26,6 +30,7 @@ pub struct Renderer {
     vertex_buffer: Buffer,
     gpu_handler: Rc<RefCell<GPUHandler>>,
     surface_manager: Rc<RefCell<SurfaceManager>>,
+    get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
 }
 
 impl Renderer {
@@ -33,7 +38,7 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        get_vertices_service: &mut GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+        mut get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {
@@ -65,6 +70,7 @@ impl Renderer {
             vertex_buffer,
             gpu_handler,
             surface_manager,
+            get_vertices_service,
         })
     }
 
@@ -132,8 +138,8 @@ impl Renderer {
             // vertex shader
             vertex: VertexState {
                 module: &shader,
-                entry_point: Some("vs_main"), // 1.
-                buffers: &[],                 // 2.
+                entry_point: Some("vs_main"),                    // 1.
+                buffers: &[Some(Self::get_vertex_descriptor())], // 2.
                 compilation_options: PipelineCompilationOptions::default(),
             },
             // fragment shader
@@ -173,7 +179,7 @@ impl Renderer {
     }
 
     /// Do the render pass
-    fn set_render_pass(&self, encoder: &mut CommandEncoder, view: &TextureView) {
+    fn set_render_pass(&mut self, encoder: &mut CommandEncoder, view: &TextureView) {
         let mut render_pass = encoder.begin_render_pass(&RenderPassDescriptor {
             label: Some("Render Pass"),
             color_attachments: &[Some(RenderPassColorAttachment {
@@ -197,7 +203,36 @@ impl Renderer {
             multiview_mask: None,
         });
 
+        let output = self
+            .get_vertices_service
+            .get_vertices()
+            .unwrap_or_else(|error| {
+                error!("{}", error.to_string());
+                return GetVerticesOutput { value: vec![] };
+            });
+
         render_pass.set_pipeline(&self.render_pipeline); // 2.
-        render_pass.draw(0..3, 0..1); // 3.
+        render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
+        render_pass.draw(0..(output.value.len() as u32), 0..1); // 3.
+    }
+
+    fn get_vertex_descriptor() -> VertexBufferLayout<'static> {
+        VertexBufferLayout {
+            array_stride: size_of::<VertexOutput>() as BufferAddress, // 1.
+            step_mode: VertexStepMode::Vertex,                        // 2.
+            attributes: &[
+                // 3.
+                VertexAttribute {
+                    offset: 0,                       // 4.
+                    shader_location: 0,              // 5.
+                    format: VertexFormat::Float32x3, // 6.
+                },
+                VertexAttribute {
+                    offset: size_of::<[f32; 3]>() as BufferAddress,
+                    shader_location: 1,
+                    format: VertexFormat::Float32x3,
+                },
+            ],
+        }
     }
 }
