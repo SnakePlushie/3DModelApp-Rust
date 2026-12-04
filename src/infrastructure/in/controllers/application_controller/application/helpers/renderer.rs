@@ -1,7 +1,15 @@
 use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use log::{error, info};
 use std::{cell::RefCell, rc::Rc};
-use wgpu::{Buffer, RenderPipeline, TextureFormat, util::DeviceExt};
+use wgpu::{
+    BlendState, Buffer, BufferUsages, Color, ColorTargetState, ColorWrites, CommandEncoder,
+    CommandEncoderDescriptor, Device, Face, FragmentState, FrontFace, LoadOp, MultisampleState,
+    Operations, PipelineCompilationOptions, PipelineLayoutDescriptor, PolygonMode, PrimitiveState,
+    PrimitiveTopology, RenderPassColorAttachment, RenderPassDescriptor, RenderPipeline,
+    RenderPipelineDescriptor, ShaderModuleDescriptor, ShaderSource, StoreOp, TextureFormat,
+    TextureView, TextureViewDescriptor, VertexState,
+    util::{BufferInitDescriptor, DeviceExt},
+};
 
 use crate::r#in::controllers::application_controller::application::{
     errors::renderer_error::RendererError,
@@ -42,13 +50,15 @@ impl Renderer {
             return GetVerticesOutput { value: vec![] };
         });
 
-        let vertex_buffer = gpu_handler.borrow().get_device()?.create_buffer_init(
-            &wgpu::util::BufferInitDescriptor {
-                label: Some("Vertex Buffer"),
-                contents: bytemuck::cast_slice(&output.value.as_slice()),
-                usage: wgpu::BufferUsages::VERTEX,
-            },
-        );
+        let vertex_buffer =
+            gpu_handler
+                .borrow()
+                .get_device()?
+                .create_buffer_init(&BufferInitDescriptor {
+                    label: Some("Vertex Buffer"),
+                    contents: bytemuck::cast_slice(&output.value.as_slice()),
+                    usage: BufferUsages::VERTEX,
+                });
 
         Ok(Self {
             render_pipeline,
@@ -76,14 +86,14 @@ impl Renderer {
 
         let view = surface_texture
             .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
+            .create_view(&TextureViewDescriptor::default());
 
         // Map command to gpu understandable
         let mut encoder = self
             .gpu_handler
             .borrow()
             .get_device()?
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            .create_command_encoder(&CommandEncoderDescriptor {
                 label: Some("Render Encoder"),
             });
 
@@ -104,61 +114,55 @@ impl Renderer {
     }
 
     /// Getter for the render pipeline
-    fn get_render_pipeline(
-        device: &wgpu::Device,
-        config_format: &TextureFormat,
-    ) -> wgpu::RenderPipeline {
-        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+    fn get_render_pipeline(device: &Device, config_format: &TextureFormat) -> RenderPipeline {
+        let shader = device.create_shader_module(ShaderModuleDescriptor {
             label: Some("Shader"),
-            source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../../../../../shader/shader.wgsl").into(),
-            ),
+            source: ShaderSource::Wgsl(include_str!("../../../../../../shader/shader.wgsl").into()),
         });
 
-        let render_pipeline_layout =
-            device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                label: Some("Render Pipeline Layout"),
-                bind_group_layouts: &[],
-                immediate_size: 0,
-            });
+        let render_pipeline_layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
+            label: Some("Render Pipeline Layout"),
+            bind_group_layouts: &[],
+            immediate_size: 0,
+        });
 
-        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        device.create_render_pipeline(&RenderPipelineDescriptor {
             label: Some("Render Pipeline"),
             layout: Some(&render_pipeline_layout),
             // vertex shader
-            vertex: wgpu::VertexState {
+            vertex: VertexState {
                 module: &shader,
                 entry_point: Some("vs_main"), // 1.
                 buffers: &[],                 // 2.
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                compilation_options: PipelineCompilationOptions::default(),
             },
             // fragment shader
-            fragment: Some(wgpu::FragmentState {
+            fragment: Some(FragmentState {
                 // 3.
                 module: &shader,
                 entry_point: Some("fs_main"),
-                targets: &[Some(wgpu::ColorTargetState {
+                targets: &[Some(ColorTargetState {
                     // 4.
                     format: *config_format,
-                    blend: Some(wgpu::BlendState::REPLACE),
-                    write_mask: wgpu::ColorWrites::ALL,
+                    blend: Some(BlendState::REPLACE),
+                    write_mask: ColorWrites::ALL,
                 })],
-                compilation_options: wgpu::PipelineCompilationOptions::default(),
+                compilation_options: PipelineCompilationOptions::default(),
             }),
-            primitive: wgpu::PrimitiveState {
-                topology: wgpu::PrimitiveTopology::TriangleList, // 1.
+            primitive: PrimitiveState {
+                topology: PrimitiveTopology::TriangleList, // 1.
                 strip_index_format: None,
-                front_face: wgpu::FrontFace::Ccw, // 2.
-                cull_mode: Some(wgpu::Face::Back),
+                front_face: FrontFace::Ccw, // 2.
+                cull_mode: Some(Face::Back),
                 // Setting this to anything other than Fill requires Features::NON_FILL_POLYGON_MODE
-                polygon_mode: wgpu::PolygonMode::Fill,
+                polygon_mode: PolygonMode::Fill,
                 // Requires Features::DEPTH_CLIP_CONTROL
                 unclipped_depth: false,
                 // Requires Features::CONSERVATIVE_RASTERIZATION
                 conservative: false,
             },
             depth_stencil: None, // 1.
-            multisample: wgpu::MultisampleState {
+            multisample: MultisampleState {
                 count: 1,                         // 2.
                 mask: !0,                         // 3.
                 alpha_to_coverage_enabled: false, // 4.
@@ -169,22 +173,22 @@ impl Renderer {
     }
 
     /// Do the render pass
-    fn set_render_pass(&self, encoder: &mut wgpu::CommandEncoder, view: &wgpu::TextureView) {
-        let mut render_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+    fn set_render_pass(&self, encoder: &mut CommandEncoder, view: &TextureView) {
+        let mut render_pass = encoder.begin_render_pass(&RenderPassDescriptor {
             label: Some("Render Pass"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+            color_attachments: &[Some(RenderPassColorAttachment {
                 view: &view,
                 resolve_target: None,
                 depth_slice: None,
-                ops: wgpu::Operations {
+                ops: Operations {
                     // background
-                    load: wgpu::LoadOp::Clear(wgpu::Color {
+                    load: LoadOp::Clear(Color {
                         r: 0.05,
                         g: 0.05,
                         b: 0.25,
                         a: 0.4,
                     }),
-                    store: wgpu::StoreOp::Store,
+                    store: StoreOp::Store,
                 },
             })],
             depth_stencil_attachment: None,
