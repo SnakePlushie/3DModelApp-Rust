@@ -7,6 +7,7 @@ use winit::{
     application::ApplicationHandler, event::*, event_loop::ActiveEventLoop, window::Window,
 };
 
+/// Implmentation for the application (handle thrown events)
 impl ApplicationHandler<ApplicationManager> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         #[allow(unused_mut)]

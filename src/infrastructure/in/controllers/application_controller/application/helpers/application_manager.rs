@@ -4,6 +4,7 @@ use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use log::info;
 use winit::window::Window;
 
+use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
 use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 use crate::r#in::{
     controllers::application_controller::application::{
@@ -22,12 +23,15 @@ pub struct ApplicationManager {
 }
 
 impl ApplicationManager {
+    // Constructor for the application manager (see ApplicationManager::create for the args)
     pub fn new(renderer: Renderer, window_manager: Rc<RefCell<WindowManager>>) -> Self {
         Self {
             renderer,
             window_manager,
         }
     }
+
+    // Construstor helper for the application manager
     pub async fn create(
         window: Arc<Window>,
         get_vertices_service: &mut GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
@@ -65,24 +69,27 @@ impl ApplicationManager {
 
         Ok((renderer, window_manager))
     }
+}
 
+impl ApplicationManagerTrait for ApplicationManager {
     /// Getter for is close requested
-    pub fn is_close_requested(&self) -> bool {
+    fn is_close_requested(&self) -> bool {
         self.window_manager.borrow().get_close_requested()
     }
 
-    pub fn request_close(&mut self) {
+    /// Make a close request
+    fn request_close(&mut self) {
         self.window_manager.borrow_mut().request_close();
     }
 
     /// Render a frame
-    pub fn render(&mut self) -> Result<(), ApplicationManagerError> {
+    fn render(&mut self) -> Result<(), ApplicationManagerError> {
         self.renderer.render()?;
         Ok(())
     }
 
     /// Resize
-    pub fn resize(&mut self, width: u32, height: u32) -> Result<(), ApplicationManagerError> {
+    fn resize(&mut self, width: u32, height: u32) -> Result<(), ApplicationManagerError> {
         self.window_manager.borrow_mut().resize(width, height)?;
         Ok(())
     }

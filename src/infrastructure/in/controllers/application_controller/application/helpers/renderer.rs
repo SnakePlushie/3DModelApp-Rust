@@ -21,6 +21,7 @@ pub struct Renderer {
 }
 
 impl Renderer {
+    /// Constructor for the renderer
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,

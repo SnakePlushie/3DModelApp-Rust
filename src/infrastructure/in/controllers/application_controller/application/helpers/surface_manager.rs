@@ -39,6 +39,7 @@ impl SurfaceManager {
         })
     }
 
+    /// Setter for the window manager
     pub fn set_window_manager(&mut self, window_manager: Rc<RefCell<WindowManager>>) {
         self.window_manager = Some(window_manager);
     }
@@ -141,6 +142,7 @@ impl SurfaceManager {
         }
     }
 
+    /// Update the surface state
     pub fn configure_surface(&mut self) -> Result<(), SurfaceManagerError> {
         self.surface.configure(
             self.gpu_handler.borrow().get_device()?,

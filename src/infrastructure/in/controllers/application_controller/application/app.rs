@@ -3,6 +3,7 @@ use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
 
 use crate::r#in::controllers::application_controller::application::helpers::application_manager::ApplicationManager;
+use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
 use crate::r#in::presenters::vertex::get_vertices_presenter::GetVerticesPresenter;
 use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 
@@ -27,7 +28,7 @@ impl App {
         }
     }
 
-    /// Getter for the verte service
+    /// Getter for the 'get vertices service'
     pub fn get_get_vertices_service(
         &self,
     ) -> GetVerticesService<GetVerticesUseCase, GetVerticesPresenter> {

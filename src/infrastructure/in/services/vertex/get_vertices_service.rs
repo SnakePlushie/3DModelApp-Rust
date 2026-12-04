@@ -19,6 +19,7 @@ where
     U: GetVerticesInterface,
     P: Presenter<GetVerticesDto, GetVerticesOutput>,
 {
+    /// Constructor for GetVertices service
     pub fn new(use_case: U, presenter: P) -> Self {
         Self {
             use_case,
@@ -26,6 +27,7 @@ where
         }
     }
 
+    /// Execute use case and get output
     pub fn get_vertices(&mut self) -> Result<GetVerticesOutput, PresenterError> {
         self.use_case.execute(&mut self.presenter);
 

@@ -14,6 +14,7 @@ pub struct GPUHandler {
 }
 
 impl GPUHandler {
+    /// Constructor for the GPU handler
     pub fn new() -> Self {
         // Handle to our GPU / instance of WGPU
         let instance = Self::init_wgpu_instance();

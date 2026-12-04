@@ -14,6 +14,7 @@ use crate::{
 pub struct GetVerticesUseCase;
 
 impl GetVerticesInterface for GetVerticesUseCase {
+    /// Use case to get vertices
     fn execute<T: Presenter<GetVerticesDto>>(&self, presenter: &mut T) {
         let vertices: Vec<Vertex> = vec![
             Vertex::new(
