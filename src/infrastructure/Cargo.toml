@@ -12,7 +12,10 @@ env_logger = { workspace = true }
 bytemuck = { version = "1.24", features = ["derive"] }
 application = { path = "../application" }
 domain = { path = "../domain" }
+mockall = { workspace = true }
 
+[dev-dependencies]
+mockall = { workspace = true }
 
 [lib]
 path = "lib.rs"

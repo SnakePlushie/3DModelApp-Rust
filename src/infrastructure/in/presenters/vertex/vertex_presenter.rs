@@ -18,3 +18,7 @@ impl From<Vertex> for VertexOutput {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../../test/unit/in/presenters/vertex/vertex_presenter_test.rs"]
+pub mod tests;

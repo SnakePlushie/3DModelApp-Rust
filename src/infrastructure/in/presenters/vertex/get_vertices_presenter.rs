@@ -1,11 +1,13 @@
 use crate::r#in::{
     output::vertex::{get_vertices_output::GetVerticesOutput, vertex_output::VertexOutput},
-    presenters::presenter::Presenter,
+    presenters::{errors::presenter_error::PresenterError, presenter::Presenter},
 };
 use application::{
     dto::vertex::get_vertices_dto::GetVerticesDto,
     interfaces::r#in::presenter_core::Presenter as PresenterCore,
 };
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct GetVerticesPresenter {
     output: Option<GetVerticesOutput>,
 }
@@ -29,9 +31,13 @@ impl PresenterCore<GetVerticesDto> for GetVerticesPresenter {
 }
 
 impl Presenter<GetVerticesDto, GetVerticesOutput> for GetVerticesPresenter {
-    fn get_output(&self) -> Result<GetVerticesOutput, String> {
-        self.output.clone().ok_or(String::from(
-            "Did you call the use case ? Output wasn't set",
-        ))
+    fn get_output(&self) -> Result<GetVerticesOutput, PresenterError> {
+        self.output
+            .clone()
+            .ok_or(PresenterError::OutputNotInitializedError)
     }
 }
+
+#[cfg(test)]
+#[path = "../../../test/unit/in/presenters/vertex/get_vertices_presenter_test.rs"]
+pub mod tests;

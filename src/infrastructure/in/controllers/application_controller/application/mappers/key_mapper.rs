@@ -1,11 +1,15 @@
-use super::super::window_manager::WindowManager;
+use crate::r#in::controllers::application_controller::application::{
+    helpers::r#trait::application_manager_trait::ApplicationManager,
+    mappers::key_event_type::KeyEvent,
+};
 
 use log::error;
 use winit::{
-    event::{ElementState, KeyEvent},
+    event::ElementState,
     keyboard::{KeyCode, PhysicalKey},
 };
 
+#[derive(Clone, Debug, PartialEq)]
 pub struct KeyMapper;
 
 impl KeyMapper {
@@ -29,13 +33,13 @@ impl KeyMapper {
     pub fn to_window_action(
         &self,
         event: &KeyEvent,
-        window_manager: &mut WindowManager,
+        application_manager: &mut impl ApplicationManager,
     ) -> Result<bool, String> {
         let (code, key_state) = self.get_code_and_state(event)?;
 
         match (code, key_state.is_pressed()) {
             (KeyCode::Escape, true) => {
-                window_manager.request_close();
+                application_manager.request_close();
                 Ok(true)
             }
             _ => Ok(false),
@@ -50,3 +54,7 @@ impl KeyMapper {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../../../../test/unit/in/controllers/application_controller/application/mappers/key_mapper_test.rs"]
+pub mod tests;

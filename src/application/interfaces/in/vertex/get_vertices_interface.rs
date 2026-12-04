@@ -3,5 +3,6 @@ use crate::{
 };
 
 pub trait GetVerticesInterface {
-    fn execute(&self, presenter: &mut impl Presenter<GetVerticesDto>);
+    /// Use case interface to get vertices
+    fn execute<T: Presenter<GetVerticesDto>>(&self, presenter: &mut T);
 }

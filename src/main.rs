@@ -1,10 +1,14 @@
-use infrastructure::r#in::controllers::{
-    app::App,
-    mapper::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
-};
-use winit::{error::EventLoopError, event_loop::EventLoop};
-
 use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
+use infrastructure::r#in::{
+    controllers::application_controller::application::{
+        app::App,
+        mappers::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
+    },
+    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
+    services::vertex::get_vertices_service::GetVerticesService,
+};
+
+use winit::{error::EventLoopError, event_loop::EventLoop};
 
 fn main() {
     println!("Hello World");
@@ -18,8 +22,13 @@ fn start() -> Result<(), EventLoopError> {
 
     let key_mapper = KeyMapper;
     let window_event_mapper = WindowEventMapper::new(key_mapper);
-    let vertex_service = GetVerticesUseCase;
-    let mut app = App::new(window_event_mapper, vertex_service);
+
+    let get_vertices_use_case = GetVerticesUseCase;
+    let get_vertices_presenter = GetVerticesPresenter::new();
+    let get_vertices_service =
+        GetVerticesService::new(get_vertices_use_case, get_vertices_presenter);
+
+    let mut app = App::new(window_event_mapper, get_vertices_service);
 
     event_loop.run_app(&mut app)?;
 

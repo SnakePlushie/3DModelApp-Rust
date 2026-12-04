@@ -10,11 +10,12 @@ use crate::{
     },
 };
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GetVerticesUseCase;
 
 impl GetVerticesInterface for GetVerticesUseCase {
-    fn execute(&self, presenter: &mut impl Presenter<GetVerticesDto>) {
+    /// Use case to get vertices
+    fn execute<T: Presenter<GetVerticesDto>>(&self, presenter: &mut T) {
         let vertices: Vec<Vertex> = vec![
             Vertex::new(
                 Position {
@@ -57,3 +58,7 @@ impl GetVerticesInterface for GetVerticesUseCase {
         presenter.present(GetVerticesDto { vertices })
     }
 }
+
+#[cfg(test)]
+#[path = "../../test/unit/use_cases/vertex/get_vertices_test.rs"]
+mod tests;
