@@ -20,3 +20,4 @@ members = ["src/infrastructure", "src/domain", "src/application"]
 [workspace.dependencies]
 log = "0.4"
 env_logger = "0.10"
+mockall = "0.15.0"

@@ -1,0 +1,59 @@
+use domain::value_objects::{color::Color, position::Position};
+
+use super::*;
+
+#[test]
+fn to_vertex_output_test() {
+    // Arrange
+    let position = Position {
+        x: 1.0,
+        y: 3.4,
+        z: 0.001,
+    };
+    let color = Color {
+        r: 0.1,
+        g: 0.004,
+        b: 1.0,
+    };
+    let vertex = Vertex::new(position, color);
+
+    // Act
+    let vertex_ouput = VertexOutput::from(vertex);
+
+    // Assert
+    assert_eq!(
+        vertex_ouput,
+        VertexOutput {
+            position: [1.0, 3.4, 0.001],
+            color: [0.1, 0.004, 1.0]
+        }
+    )
+}
+
+#[test]
+fn to_vertex_output_diversity_test() {
+    // Arrange
+    let position = Position {
+        x: f32::MAX,
+        y: 1.0,
+        z: f32::MIN,
+    };
+    let color = Color {
+        r: 0.8,
+        g: 0.1,
+        b: 0.7,
+    };
+    let vertex = Vertex::new(position, color);
+
+    // Act
+    let vertex_ouput = VertexOutput::from(vertex);
+
+    // Assert
+    assert_eq!(
+        vertex_ouput,
+        VertexOutput {
+            position: [f32::MAX, 1.0, f32::MIN],
+            color: [0.8, 0.1, 0.7]
+        }
+    )
+}

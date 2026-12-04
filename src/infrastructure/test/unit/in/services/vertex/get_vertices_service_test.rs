@@ -1,0 +1,81 @@
+use crate::r#in::presenters::vertex::get_vertices_presenter::GetVerticesPresenter;
+
+use super::*;
+use application::{
+    dto::vertex::get_vertices_dto::GetVerticesDto,
+    interfaces::r#in::presenter_core::Presenter as PresenterCore,
+    use_cases::vertex::get_vertices::GetVerticesUseCase,
+};
+use mockall::mock;
+
+// Need to mock the presenter to chooose the if the result is Ok or Err
+mock! {
+    GetVerticesPresenter<GetVerticesDto> {}
+
+    impl PresenterCore<GetVerticesDto> for GetVerticesPresenter<GetVerticesDto> {
+        fn present(&mut self, dto: GetVerticesDto);
+    }
+    impl Presenter<GetVerticesDto, GetVerticesOutput> for GetVerticesPresenter<GetVerticesDto> {
+        fn get_output(&self) -> Result<GetVerticesOutput, PresenterError>;
+    }
+}
+
+#[test]
+fn new_vertex_service_test() {
+    // Arrange
+    let use_case = GetVerticesUseCase;
+    let presenter = GetVerticesPresenter::new();
+
+    // Act
+    let vertex_service = GetVerticesService::new(use_case, presenter);
+
+    // Assert
+    assert_eq!(
+        vertex_service,
+        GetVerticesService {
+            use_case: GetVerticesUseCase,
+            presenter: GetVerticesPresenter::new(),
+        }
+    )
+}
+
+#[test]
+fn get_vertices_test() {
+    // Arrange
+    let presenter = GetVerticesPresenter::new();
+    let use_case = GetVerticesUseCase;
+    let mut vertex_service = GetVerticesService::new(use_case, presenter);
+
+    // Act
+    let result = vertex_service.get_vertices();
+
+    // Assert
+    assert!(result.is_ok());
+}
+
+#[test]
+fn get_vertices_failure_test() {
+    // Arrange
+    let mut presenter = MockGetVerticesPresenter::new();
+    let use_case = GetVerticesUseCase;
+
+    // Expect
+    presenter
+        .expect_get_output()
+        .once()
+        .returning(|| Err(PresenterError::OutputNotInitializedError));
+    presenter.expect_present().once().returning(|_| ());
+
+    // Arrange 2
+    let mut vertex_service = GetVerticesService::new(use_case, presenter);
+
+    // Act
+    let result = vertex_service.get_vertices();
+
+    // Assert
+    assert!(result.is_err());
+    assert_eq!(
+        result.unwrap_err(),
+        PresenterError::OutputNotInitializedError
+    );
+}
