@@ -11,7 +11,7 @@ fn new_get_vertices_presenter_test() {
     let presenter = GetVerticesPresenter::new();
 
     // Assert
-    assert_eq!(presenter, GetVerticesPresenter::new())
+    assert_eq!(presenter, GetVerticesPresenter { output: None })
 }
 
 #[test]
