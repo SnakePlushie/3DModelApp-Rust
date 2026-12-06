@@ -1,11 +1,14 @@
 use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
-use infrastructure::r#in::{
-    controllers::application_controller::application::{
-        app::App,
-        mappers::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
+use infrastructure::{
+    r#in::{
+        controllers::application_controller::application::{
+            app::App,
+            mappers::{key_mapper::KeyMapper, window_event_mapper::WindowEventMapper},
+        },
+        presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
+        services::vertex::get_vertices_service::GetVerticesService,
     },
-    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
-    services::vertex::get_vertices_service::GetVerticesService,
+    out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
 use winit::{error::EventLoopError, event_loop::EventLoop};
@@ -23,7 +26,8 @@ fn start() -> Result<(), EventLoopError> {
     let key_mapper = KeyMapper;
     let window_event_mapper = WindowEventMapper::new(key_mapper);
 
-    let get_vertices_use_case = GetVerticesUseCase;
+    let vertex_repository = VertexHeapRepository::new();
+    let get_vertices_use_case = GetVerticesUseCase::new(vertex_repository);
     let get_vertices_presenter = GetVerticesPresenter::new();
     let get_vertices_service =
         GetVerticesService::new(get_vertices_use_case, get_vertices_presenter);
