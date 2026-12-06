@@ -15,38 +15,62 @@ impl VertexHeapRepository {
         let vertices = &[
             Vertex::new(
                 Position {
-                    x: 0.0,
-                    y: 0.5,
+                    x: -0.0868241,
+                    y: 0.49240386,
                     z: 0.0,
                 },
                 Color {
-                    r: 1.0,
+                    r: 0.5,
                     g: 0.0,
-                    b: 0.0,
+                    b: 0.5,
                 },
             ),
             Vertex::new(
                 Position {
-                    x: -0.5,
-                    y: -0.5,
+                    x: -0.49513406,
+                    y: 0.06958647,
                     z: 0.0,
                 },
                 Color {
-                    r: 0.0,
-                    g: 1.0,
-                    b: 0.0,
+                    r: 0.5,
+                    g: 0.0,
+                    b: 0.5,
                 },
             ),
             Vertex::new(
                 Position {
-                    x: 0.5,
-                    y: -0.5,
+                    x: -0.21918549,
+                    y: -0.44939706,
                     z: 0.0,
                 },
                 Color {
-                    r: 0.0,
+                    r: 0.5,
                     g: 0.0,
-                    b: 1.0,
+                    b: 0.5,
+                },
+            ),
+            Vertex::new(
+                Position {
+                    x: 0.35966998,
+                    y: -0.3473291,
+                    z: 0.0,
+                },
+                Color {
+                    r: 0.5,
+                    g: 0.0,
+                    b: 0.5,
+                },
+            ),
+            Vertex::new(
+                Position {
+                    x: 0.44147372,
+                    y: 0.2347359,
+                    z: 0.0,
+                },
+                Color {
+                    r: 0.5,
+                    g: 0.0,
+                    b: 0.5,
                 },
             ),
         ];
