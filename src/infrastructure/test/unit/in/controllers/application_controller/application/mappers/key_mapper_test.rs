@@ -28,12 +28,6 @@ mock! {
 }
 
 #[test]
-fn new_key_mapper_test() {
-    // Act
-    let _ = KeyMapper;
-}
-
-#[test]
 fn to_window_action_escape_test() {
     // Arrange
     let event = KeyEvent {
