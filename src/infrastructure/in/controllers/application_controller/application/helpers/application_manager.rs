@@ -16,6 +16,7 @@ use crate::r#in::{
     },
     presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
 };
+use crate::out::heap::vertex_heap_repository::VertexHeapRepository;
 
 pub struct ApplicationManager {
     renderer: Renderer,
@@ -34,7 +35,10 @@ impl ApplicationManager {
     // Construstor helper for the application manager
     pub async fn create(
         window: Arc<Window>,
-        get_vertices_service: &mut GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+        get_vertices_service: &mut GetVerticesService<
+            GetVerticesUseCase<VertexHeapRepository>,
+            GetVerticesPresenter,
+        >,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 

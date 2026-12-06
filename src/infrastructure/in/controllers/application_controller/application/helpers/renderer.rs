@@ -13,16 +13,19 @@ use wgpu::{
 };
 
 use crate::r#in::{
-    controllers::application_controller::application::{
-        errors::renderer_error::RendererError,
-        helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
-    },
-    output::vertex::vertex_output::VertexOutput,
-};
-use crate::r#in::{
     output::vertex::get_vertices_output::GetVerticesOutput,
     presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
     services::vertex::get_vertices_service::GetVerticesService,
+};
+use crate::{
+    r#in::{
+        controllers::application_controller::application::{
+            errors::renderer_error::RendererError,
+            helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
+        },
+        output::vertex::vertex_output::VertexOutput,
+    },
+    out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
 pub struct Renderer {
@@ -30,7 +33,8 @@ pub struct Renderer {
     vertex_buffer: Buffer,
     gpu_handler: Rc<RefCell<GPUHandler>>,
     surface_manager: Rc<RefCell<SurfaceManager>>,
-    get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+    get_vertices_service:
+        GetVerticesService<GetVerticesUseCase<VertexHeapRepository>, GetVerticesPresenter>,
 }
 
 impl Renderer {
@@ -38,7 +42,10 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        mut get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+        mut get_vertices_service: GetVerticesService<
+            GetVerticesUseCase<VertexHeapRepository>,
+            GetVerticesPresenter,
+        >,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {

@@ -1,4 +1,7 @@
-use crate::r#in::presenters::vertex::get_vertices_presenter::GetVerticesPresenter;
+use crate::{
+    r#in::presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
+    out::heap::vertex_heap_repository::VertexHeapRepository,
+};
 
 use super::*;
 use application::{
@@ -23,7 +26,7 @@ mock! {
 #[test]
 fn new_vertex_service_test() {
     // Arrange
-    let use_case = GetVerticesUseCase;
+    let use_case = GetVerticesUseCase::new(VertexHeapRepository::new());
     let presenter = GetVerticesPresenter::new();
 
     // Act
@@ -33,7 +36,7 @@ fn new_vertex_service_test() {
     assert_eq!(
         vertex_service,
         GetVerticesService {
-            use_case: GetVerticesUseCase,
+            use_case: GetVerticesUseCase::new(VertexHeapRepository::new()),
             presenter: GetVerticesPresenter::new(),
         }
     )
@@ -43,7 +46,7 @@ fn new_vertex_service_test() {
 fn get_vertices_test() {
     // Arrange
     let presenter = GetVerticesPresenter::new();
-    let use_case = GetVerticesUseCase;
+    let use_case = GetVerticesUseCase::new(VertexHeapRepository::new());
     let mut vertex_service = GetVerticesService::new(use_case, presenter);
 
     // Act
@@ -57,7 +60,7 @@ fn get_vertices_test() {
 fn get_vertices_failure_test() {
     // Arrange
     let mut presenter = MockGetVerticesPresenter::new();
-    let use_case = GetVerticesUseCase;
+    let use_case = GetVerticesUseCase::new(VertexHeapRepository::new());
 
     // Expect
     presenter
