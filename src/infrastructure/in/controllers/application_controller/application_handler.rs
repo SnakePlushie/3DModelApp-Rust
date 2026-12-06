@@ -19,6 +19,7 @@ impl ApplicationHandler<ApplicationManager> for App {
         let result = pollster::block_on(ApplicationManager::create(
             window,
             &mut self.get_get_vertices_service(),
+            &mut self.get_get_vertex_indices_service(),
         ));
 
         let (renderer, window_manager) = match result {
