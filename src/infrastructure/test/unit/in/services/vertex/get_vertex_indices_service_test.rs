@@ -30,12 +30,12 @@ fn new_vertex_service_test() {
     let presenter = GetVertexIndicesPresenter::new();
 
     // Act
-    let vertex_service = GetVertexIndicesService::new(use_case, presenter);
+    let vertex_service = GetVertexIndicesServiceTemplate::new(use_case, presenter);
 
     // Assert
     assert_eq!(
         vertex_service,
-        GetVertexIndicesService {
+        GetVertexIndicesServiceTemplate {
             use_case: GetVertexIndicesUseCase::new(VertexHeapRepository::new()),
             presenter: GetVertexIndicesPresenter::new(),
         }
@@ -47,7 +47,7 @@ fn get_vertex_indices_test() {
     // Arrange
     let presenter = GetVertexIndicesPresenter::new();
     let use_case = GetVertexIndicesUseCase::new(VertexHeapRepository::new());
-    let mut vertex_service = GetVertexIndicesService::new(use_case, presenter);
+    let mut vertex_service = GetVertexIndicesServiceTemplate::new(use_case, presenter);
 
     // Act
     let result = vertex_service.get_vertex_indices();
@@ -70,7 +70,7 @@ fn get_vertex_indices_failure_test() {
     presenter.expect_present().once().returning(|_| ());
 
     // Arrange 2
-    let mut vertex_service = GetVertexIndicesService::new(use_case, presenter);
+    let mut vertex_service = GetVertexIndicesServiceTemplate::new(use_case, presenter);
 
     // Act
     let result = vertex_service.get_vertex_indices();

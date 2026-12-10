@@ -1,11 +1,9 @@
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
-use application::use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase;
 use log::info;
 use winit::window::Window;
 
 use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
-use crate::r#in::presenters::vertex::get_vertex_indices_presenter::GetVertexIndicesPresenter;
 use crate::r#in::services::vertex::get_vertex_indices_service::GetVertexIndicesService;
 use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 use crate::r#in::{
@@ -17,7 +15,6 @@ use crate::r#in::{
         },
     },
 };
-use crate::out::heap::vertex_heap_repository::VertexHeapRepository;
 
 pub struct ApplicationManager {
     renderer: Renderer,
@@ -37,10 +34,7 @@ impl ApplicationManager {
     pub async fn create(
         window: Arc<Window>,
         get_vertices_service: GetVerticesService<'_>,
-        get_vertex_indices_service: &mut GetVertexIndicesService<
-            GetVertexIndicesUseCase<VertexHeapRepository>,
-            GetVertexIndicesPresenter,
-        >,
+        get_vertex_indices_service: &mut GetVertexIndicesService,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
