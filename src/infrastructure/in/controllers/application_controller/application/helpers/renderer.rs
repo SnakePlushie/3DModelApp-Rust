@@ -1,4 +1,3 @@
-use application::use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase;
 use log::{error, info};
 use std::{cell::RefCell, mem::size_of, rc::Rc};
 use wgpu::{
@@ -13,24 +12,20 @@ use wgpu::{
 };
 
 use crate::r#in::{
+    controllers::application_controller::application::{
+        errors::renderer_error::RendererError,
+        helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
+    },
+    output::vertex::vertex_output::VertexOutput,
+};
+use crate::r#in::{
     output::vertex::{
         get_vertex_indices_output::GetVertexIndicesOutput, get_vertices_output::GetVerticesOutput,
     },
-    presenters::vertex::get_vertex_indices_presenter::GetVertexIndicesPresenter,
     services::vertex::{
         get_vertex_indices_service::GetVertexIndicesService,
         get_vertices_service::GetVerticesService,
     },
-};
-use crate::{
-    r#in::{
-        controllers::application_controller::application::{
-            errors::renderer_error::RendererError,
-            helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
-        },
-        output::vertex::vertex_output::VertexOutput,
-    },
-    out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
 pub struct Renderer {
@@ -39,10 +34,7 @@ pub struct Renderer {
     index_buffer: Buffer,
     gpu_handler: Rc<RefCell<GPUHandler>>,
     surface_manager: Rc<RefCell<SurfaceManager>>,
-    get_vertex_indices_service: GetVertexIndicesService<
-        GetVertexIndicesUseCase<VertexHeapRepository>,
-        GetVertexIndicesPresenter,
-    >,
+    get_vertex_indices_service: GetVertexIndicesService,
 }
 
 impl Renderer {
@@ -51,10 +43,7 @@ impl Renderer {
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
         mut get_vertices_service: GetVerticesService,
-        mut get_vertex_indices_service: GetVertexIndicesService<
-            GetVertexIndicesUseCase<VertexHeapRepository>,
-            GetVertexIndicesPresenter,
-        >,
+        mut get_vertex_indices_service: GetVertexIndicesService,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {

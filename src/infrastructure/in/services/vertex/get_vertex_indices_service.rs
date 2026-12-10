@@ -1,20 +1,32 @@
 use application::{
     dto::vertex::get_vertex_indices_dto::GetVertexIndicesDto,
     interfaces::r#in::vertex::get_vertex_indices_interface::GetVertexIndicesInterface,
+    use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase,
 };
 
-use crate::r#in::{
-    output::vertex::get_vertex_indices_output::GetVertexIndicesOutput,
-    presenters::{errors::presenter_error::PresenterError, presenter::Presenter},
+use crate::{
+    r#in::{
+        output::vertex::get_vertex_indices_output::GetVertexIndicesOutput,
+        presenters::{
+            errors::presenter_error::PresenterError, presenter::Presenter,
+            vertex::get_vertex_indices_presenter::GetVertexIndicesPresenter,
+        },
+    },
+    out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct GetVertexIndicesService<U, P> {
+pub struct GetVertexIndicesServiceTemplate<U, P> {
     use_case: U,
     presenter: P,
 }
 
-impl<U, P> GetVertexIndicesService<U, P>
+pub type GetVertexIndicesService = GetVertexIndicesServiceTemplate<
+    GetVertexIndicesUseCase<VertexHeapRepository>,
+    GetVertexIndicesPresenter,
+>;
+
+impl<U, P> GetVertexIndicesServiceTemplate<U, P>
 where
     U: GetVertexIndicesInterface,
     P: Presenter<GetVertexIndicesDto, GetVertexIndicesOutput>,
