@@ -13,23 +13,24 @@ use crate::out::heap::vertex_heap_repository::VertexHeapRepository;
 
 use super::mappers::window_event_mapper::WindowEventMapper;
 
-pub struct App {
+pub struct App<'a> {
     application_manager: Option<ApplicationManager>,
     window_event_mapper: WindowEventMapper,
     get_vertices_service:
-        GetVerticesService<GetVerticesUseCase<VertexHeapRepository>, GetVerticesPresenter>,
+        GetVerticesService<'a, GetVerticesUseCase<'a, VertexHeapRepository>, GetVerticesPresenter>,
     get_vertex_indices_service: GetVertexIndicesService<
         GetVertexIndicesUseCase<VertexHeapRepository>,
         GetVertexIndicesPresenter,
     >,
 }
 
-impl App {
+impl<'a> App<'a> {
     /// WindowEventMapper constructor
     pub fn new(
         window_event_mapper: WindowEventMapper,
         get_vertices_service: GetVerticesService<
-            GetVerticesUseCase<VertexHeapRepository>,
+            'a,
+            GetVerticesUseCase<'a, VertexHeapRepository>,
             GetVerticesPresenter,
         >,
         get_vertex_indices_service: GetVertexIndicesService<
@@ -48,7 +49,8 @@ impl App {
     /// Getter for the 'get vertices service'
     pub fn get_get_vertices_service(
         &self,
-    ) -> GetVerticesService<GetVerticesUseCase<VertexHeapRepository>, GetVerticesPresenter> {
+    ) -> GetVerticesService<'_, GetVerticesUseCase<'_, VertexHeapRepository>, GetVerticesPresenter>
+    {
         self.get_vertices_service.clone()
     }
 

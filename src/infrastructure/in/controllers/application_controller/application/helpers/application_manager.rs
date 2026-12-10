@@ -38,8 +38,9 @@ impl ApplicationManager {
     // Construstor helper for the application manager
     pub async fn create(
         window: Arc<Window>,
-        get_vertices_service: &mut GetVerticesService<
-            GetVerticesUseCase<VertexHeapRepository>,
+        get_vertices_service: GetVerticesService<
+            '_,
+            GetVerticesUseCase<'_, VertexHeapRepository>,
             GetVerticesPresenter,
         >,
         get_vertex_indices_service: &mut GetVertexIndicesService<
@@ -75,7 +76,7 @@ impl ApplicationManager {
         let renderer = Renderer::new(
             gpu_handler,
             Rc::clone(&surface_manager),
-            get_vertices_service.clone(),
+            get_vertices_service,
             get_vertex_indices_service.clone(),
         )?;
 

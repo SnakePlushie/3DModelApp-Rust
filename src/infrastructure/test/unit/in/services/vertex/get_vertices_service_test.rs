@@ -26,17 +26,18 @@ mock! {
 #[test]
 fn new_vertex_service_test() {
     // Arrange
-    let use_case = GetVerticesUseCase::new(VertexHeapRepository::new());
+    let repository = VertexHeapRepository::new();
+    let use_case = GetVerticesUseCase::new(&repository);
     let presenter = GetVerticesPresenter::new();
 
     // Act
-    let vertex_service = GetVerticesService::new(use_case, presenter);
+    let vertex_service = GetVerticesService::new(&use_case, presenter);
 
     // Assert
     assert_eq!(
         vertex_service,
         GetVerticesService {
-            use_case: GetVerticesUseCase::new(VertexHeapRepository::new()),
+            use_case: &GetVerticesUseCase::new(&repository),
             presenter: GetVerticesPresenter::new(),
         }
     )
@@ -45,9 +46,10 @@ fn new_vertex_service_test() {
 #[test]
 fn get_vertices_test() {
     // Arrange
+    let repository = VertexHeapRepository::new();
     let presenter = GetVerticesPresenter::new();
-    let use_case = GetVerticesUseCase::new(VertexHeapRepository::new());
-    let mut vertex_service = GetVerticesService::new(use_case, presenter);
+    let use_case = GetVerticesUseCase::new(&repository);
+    let mut vertex_service = GetVerticesService::new(&use_case, presenter);
 
     // Act
     let result = vertex_service.get_vertices();
@@ -59,8 +61,9 @@ fn get_vertices_test() {
 #[test]
 fn get_vertices_failure_test() {
     // Arrange
+    let repository = VertexHeapRepository::new();
     let mut presenter = MockGetVerticesPresenter::new();
-    let use_case = GetVerticesUseCase::new(VertexHeapRepository::new());
+    let use_case = GetVerticesUseCase::new(&repository);
 
     // Expect
     presenter
@@ -70,7 +73,7 @@ fn get_vertices_failure_test() {
     presenter.expect_present().once().returning(|_| ());
 
     // Arrange 2
-    let mut vertex_service = GetVerticesService::new(use_case, presenter);
+    let mut vertex_service = GetVerticesService::new(&use_case, presenter);
 
     // Act
     let result = vertex_service.get_vertices();

@@ -37,10 +37,10 @@ fn start() -> Result<(), EventLoopError> {
     let vertex_repository = VertexHeapRepository::new();
     let vertex_repository_2 = VertexHeapRepository::new();
 
-    let get_vertices_use_case = GetVerticesUseCase::new(vertex_repository);
+    let get_vertices_use_case = GetVerticesUseCase::new(&vertex_repository);
     let get_vertices_presenter = GetVerticesPresenter::new();
     let get_vertices_service =
-        GetVerticesService::new(get_vertices_use_case, get_vertices_presenter);
+        GetVerticesService::new(&get_vertices_use_case, get_vertices_presenter);
 
     let get_vertex_indices_use_case = GetVertexIndicesUseCase::new(vertex_repository_2);
     let get_vertex_indices_presenter = GetVertexIndicesPresenter::new();
