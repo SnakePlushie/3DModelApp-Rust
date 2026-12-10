@@ -19,7 +19,7 @@ fn get_vertices_test() {
     repository.expect_get_vertices().once().returning(|| vec![]);
 
     // Arrange 2
-    let use_case = GetVerticesUseCase::new(repository);
+    let use_case = GetVerticesUseCase::new(&repository);
 
     // Act
     use_case.execute(&mut presenter);

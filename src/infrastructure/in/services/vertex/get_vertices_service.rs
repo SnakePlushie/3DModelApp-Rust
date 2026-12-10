@@ -8,19 +8,19 @@ use crate::r#in::{
     presenters::{errors::presenter_error::PresenterError, presenter::Presenter},
 };
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct GetVerticesService<U, P> {
-    use_case: U,
+#[derive(Debug, PartialEq)]
+pub struct GetVerticesService<'u, U, P> {
+    use_case: &'u U,
     presenter: P,
 }
 
-impl<U, P> GetVerticesService<U, P>
+impl<'u, U, P> GetVerticesService<'u, U, P>
 where
     U: GetVerticesInterface,
     P: Presenter<GetVerticesDto, GetVerticesOutput>,
 {
     /// Constructor for GetVertices service
-    pub fn new(use_case: U, presenter: P) -> Self {
+    pub fn new(use_case: &'u U, presenter: P) -> Self {
         Self {
             use_case,
             presenter,
@@ -32,6 +32,18 @@ where
         self.use_case.execute(&mut self.presenter);
 
         self.presenter.get_output()
+    }
+}
+
+impl<'u, U, P> Clone for GetVerticesService<'u, U, P>
+where
+    P: Presenter<GetVerticesDto, GetVerticesOutput> + Clone,
+{
+    fn clone(&self) -> Self {
+        GetVerticesService {
+            use_case: self.use_case,
+            presenter: self.presenter.clone(),
+        }
     }
 }
 

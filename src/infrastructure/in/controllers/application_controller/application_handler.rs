@@ -8,7 +8,7 @@ use winit::{
 };
 
 /// Implmentation for the application (handle thrown events)
-impl ApplicationHandler<ApplicationManager> for App {
+impl ApplicationHandler<ApplicationManager> for App<'_> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         #[allow(unused_mut)]
         let mut window_attributes = Window::default_attributes();
@@ -18,7 +18,7 @@ impl ApplicationHandler<ApplicationManager> for App {
         // We use pollster to await the window creation
         let result = pollster::block_on(ApplicationManager::create(
             window,
-            &mut self.get_get_vertices_service(),
+            self.get_get_vertices_service(),
             &mut self.get_get_vertex_indices_service(),
         ));
 

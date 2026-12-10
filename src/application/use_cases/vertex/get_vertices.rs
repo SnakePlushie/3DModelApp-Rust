@@ -6,26 +6,29 @@ use crate::{
     },
 };
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct GetVerticesUseCase<VR> {
-    vertex_repository: VR,
-}
-
-impl<VR> GetVerticesUseCase<VR>
+#[derive(Debug, PartialEq)]
+pub struct GetVerticesUseCase<'a, VR>
 where
     VR: VertexRepository,
 {
-    pub fn new(vertex_repository: VR) -> Self {
+    vertex_repository: &'a VR,
+}
+
+impl<'a, VR> GetVerticesUseCase<'a, VR>
+where
+    VR: VertexRepository,
+{
+    pub fn new(vertex_repository: &'a VR) -> Self {
         Self { vertex_repository }
     }
 }
 
-impl<VR> GetVerticesInterface for GetVerticesUseCase<VR>
+impl<'a, VR> GetVerticesInterface for GetVerticesUseCase<'a, VR>
 where
     VR: VertexRepository,
 {
     /// Use case to get vertices
-    fn execute<T: Presenter<GetVerticesDto>>(&self, presenter: &mut T) {
+    fn execute(&self, presenter: &mut dyn Presenter<GetVerticesDto>) {
         presenter.present(GetVerticesDto {
             vertices: self.vertex_repository.get_vertices(),
         })
