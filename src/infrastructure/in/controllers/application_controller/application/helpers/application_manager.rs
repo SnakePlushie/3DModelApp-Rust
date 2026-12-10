@@ -1,7 +1,6 @@
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
 use application::use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase;
-use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use log::info;
 use winit::window::Window;
 
@@ -17,7 +16,6 @@ use crate::r#in::{
             window_manager::WindowManager,
         },
     },
-    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
 };
 use crate::out::heap::vertex_heap_repository::VertexHeapRepository;
 
@@ -38,11 +36,7 @@ impl ApplicationManager {
     // Construstor helper for the application manager
     pub async fn create(
         window: Arc<Window>,
-        get_vertices_service: GetVerticesService<
-            '_,
-            GetVerticesUseCase<'_, VertexHeapRepository>,
-            GetVerticesPresenter,
-        >,
+        get_vertices_service: GetVerticesService<'_>,
         get_vertex_indices_service: &mut GetVertexIndicesService<
             GetVertexIndicesUseCase<VertexHeapRepository>,
             GetVertexIndicesPresenter,
