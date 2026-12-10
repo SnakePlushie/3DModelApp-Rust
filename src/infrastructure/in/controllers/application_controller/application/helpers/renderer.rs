@@ -1,6 +1,4 @@
-use application::use_cases::vertex::{
-    get_vertex_index::GetVertexIndicesUseCase, get_vertices::GetVerticesUseCase,
-};
+use application::use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase;
 use log::{error, info};
 use std::{cell::RefCell, mem::size_of, rc::Rc};
 use wgpu::{
@@ -18,10 +16,7 @@ use crate::r#in::{
     output::vertex::{
         get_vertex_indices_output::GetVertexIndicesOutput, get_vertices_output::GetVerticesOutput,
     },
-    presenters::vertex::{
-        get_vertex_indices_presenter::GetVertexIndicesPresenter,
-        get_vertices_presenter::GetVerticesPresenter,
-    },
+    presenters::vertex::get_vertex_indices_presenter::GetVertexIndicesPresenter,
     services::vertex::{
         get_vertex_indices_service::GetVertexIndicesService,
         get_vertices_service::GetVerticesService,
@@ -55,10 +50,7 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        mut get_vertices_service: GetVerticesService<
-            GetVerticesUseCase<VertexHeapRepository>,
-            GetVerticesPresenter,
-        >,
+        mut get_vertices_service: GetVerticesService,
         mut get_vertex_indices_service: GetVertexIndicesService<
             GetVertexIndicesUseCase<VertexHeapRepository>,
             GetVertexIndicesPresenter,

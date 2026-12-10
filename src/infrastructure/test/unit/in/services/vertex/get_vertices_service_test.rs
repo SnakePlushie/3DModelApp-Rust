@@ -31,12 +31,12 @@ fn new_vertex_service_test() {
     let presenter = GetVerticesPresenter::new();
 
     // Act
-    let vertex_service = GetVerticesService::new(&use_case, presenter);
+    let vertex_service = GetVerticesServiceTemplate::new(&use_case, presenter);
 
     // Assert
     assert_eq!(
         vertex_service,
-        GetVerticesService {
+        GetVerticesServiceTemplate {
             use_case: &GetVerticesUseCase::new(&repository),
             presenter: GetVerticesPresenter::new(),
         }
@@ -49,7 +49,7 @@ fn get_vertices_test() {
     let repository = VertexHeapRepository::new();
     let presenter = GetVerticesPresenter::new();
     let use_case = GetVerticesUseCase::new(&repository);
-    let mut vertex_service = GetVerticesService::new(&use_case, presenter);
+    let mut vertex_service = GetVerticesServiceTemplate::new(&use_case, presenter);
 
     // Act
     let result = vertex_service.get_vertices();
@@ -73,7 +73,7 @@ fn get_vertices_failure_test() {
     presenter.expect_present().once().returning(|_| ());
 
     // Arrange 2
-    let mut vertex_service = GetVerticesService::new(&use_case, presenter);
+    let mut vertex_service = GetVerticesServiceTemplate::new(&use_case, presenter);
 
     // Act
     let result = vertex_service.get_vertices();

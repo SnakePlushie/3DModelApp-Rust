@@ -7,23 +7,23 @@ use crate::{
 };
 
 #[derive(Debug, PartialEq)]
-pub struct GetVerticesUseCase<'a, VR>
+pub struct GetVerticesUseCase<'u, VR>
 where
     VR: VertexRepository,
 {
-    vertex_repository: &'a VR,
+    vertex_repository: &'u VR,
 }
 
-impl<'a, VR> GetVerticesUseCase<'a, VR>
+impl<'u, VR> GetVerticesUseCase<'u, VR>
 where
     VR: VertexRepository,
 {
-    pub fn new(vertex_repository: &'a VR) -> Self {
+    pub fn new(vertex_repository: &'u VR) -> Self {
         Self { vertex_repository }
     }
 }
 
-impl<'a, VR> GetVerticesInterface for GetVerticesUseCase<'a, VR>
+impl<'u, VR> GetVerticesInterface for GetVerticesUseCase<'u, VR>
 where
     VR: VertexRepository,
 {
