@@ -1,7 +1,7 @@
 use application::{
     dto::vertex::get_vertices_dto::GetVerticesDto,
     interfaces::r#in::vertex::get_vertices_interface::GetVerticesInterface,
-    use_cases::vertex::get_vertices::GetVerticesUseCase,
+    use_cases::vertex::get_vertices::GetVerticesUseCase as GetVerticesUseCaseTemplate,
 };
 
 use crate::{
@@ -15,25 +15,22 @@ use crate::{
     out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
-#[derive(Debug, PartialEq)]
-pub struct GetVerticesServiceTemplate<'s, U, P> {
-    use_case: &'s U,
+type GetVerticesUseCase = GetVerticesUseCaseTemplate<VertexHeapRepository>;
+pub type GetVerticesService = GetVerticesServiceTemplate<GetVerticesUseCase, GetVerticesPresenter>;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct GetVerticesServiceTemplate<U, P> {
+    use_case: U,
     presenter: P,
 }
 
-pub type GetVerticesService<'s> = GetVerticesServiceTemplate<
-    's,
-    GetVerticesUseCase<'s, VertexHeapRepository>,
-    GetVerticesPresenter,
->;
-
-impl<'s, U, P> GetVerticesServiceTemplate<'s, U, P>
+impl<U, P> GetVerticesServiceTemplate<U, P>
 where
     U: GetVerticesInterface,
     P: Presenter<GetVerticesDto, GetVerticesOutput>,
 {
     /// Constructor for GetVertices service
-    pub fn new(use_case: &'s U, presenter: P) -> Self {
+    pub fn new(use_case: U, presenter: P) -> Self {
         Self {
             use_case,
             presenter,
@@ -45,18 +42,6 @@ where
         self.use_case.execute(&mut self.presenter);
 
         self.presenter.get_output()
-    }
-}
-
-impl<'s, U, P> Clone for GetVerticesServiceTemplate<'s, U, P>
-where
-    P: Presenter<GetVerticesDto, GetVerticesOutput> + Clone,
-{
-    fn clone(&self) -> Self {
-        GetVerticesServiceTemplate {
-            use_case: self.use_case,
-            presenter: self.presenter.clone(),
-        }
     }
 }
 

@@ -8,18 +8,18 @@ use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 
 use super::mappers::window_event_mapper::WindowEventMapper;
 
-pub struct App<'a> {
+pub struct App {
     application_manager: Option<ApplicationManager>,
     window_event_mapper: WindowEventMapper,
-    get_vertices_service: GetVerticesService<'a>,
+    get_vertices_service: GetVerticesService,
     get_vertex_indices_service: GetVertexIndicesService,
 }
 
-impl<'a> App<'a> {
+impl App {
     /// WindowEventMapper constructor
     pub fn new(
         window_event_mapper: WindowEventMapper,
-        get_vertices_service: GetVerticesService<'a>,
+        get_vertices_service: GetVerticesService,
         get_vertex_indices_service: GetVertexIndicesService,
     ) -> Self {
         Self {
@@ -31,7 +31,7 @@ impl<'a> App<'a> {
     }
 
     /// Getter for the 'get vertices service'
-    pub fn get_get_vertices_service(&self) -> GetVerticesService<'_> {
+    pub fn get_get_vertices_service(&self) -> GetVerticesService {
         self.get_vertices_service.clone()
     }
 

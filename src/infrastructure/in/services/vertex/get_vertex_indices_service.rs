@@ -1,7 +1,7 @@
 use application::{
     dto::vertex::get_vertex_indices_dto::GetVertexIndicesDto,
     interfaces::r#in::vertex::get_vertex_indices_interface::GetVertexIndicesInterface,
-    use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase,
+    use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase as GetVertexIndicesUseCaseTemplate,
 };
 
 use crate::{
@@ -15,16 +15,19 @@ use crate::{
     out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
+type GetVertexIndicesUseCase = GetVertexIndicesUseCaseTemplate<VertexHeapRepository>;
+pub type GetVertexIndicesService =
+    GetVertexIndicesServiceTemplate<GetVertexIndicesUseCase, GetVertexIndicesPresenter>;
+
 #[derive(Clone, Debug, PartialEq)]
-pub struct GetVertexIndicesServiceTemplate<U, P> {
+pub struct GetVertexIndicesServiceTemplate<U, P>
+where
+    U: GetVertexIndicesInterface,
+    P: Presenter<GetVertexIndicesDto, GetVertexIndicesOutput>,
+{
     use_case: U,
     presenter: P,
 }
-
-pub type GetVertexIndicesService = GetVertexIndicesServiceTemplate<
-    GetVertexIndicesUseCase<VertexHeapRepository>,
-    GetVertexIndicesPresenter,
->;
 
 impl<U, P> GetVertexIndicesServiceTemplate<U, P>
 where

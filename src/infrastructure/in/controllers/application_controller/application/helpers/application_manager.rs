@@ -33,8 +33,8 @@ impl ApplicationManager {
     // Construstor helper for the application manager
     pub async fn create(
         window: Arc<Window>,
-        get_vertices_service: GetVerticesService<'_>,
-        get_vertex_indices_service: &mut GetVertexIndicesService,
+        get_vertices_service: GetVerticesService,
+        get_vertex_indices_service: GetVertexIndicesService,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
@@ -65,7 +65,7 @@ impl ApplicationManager {
             gpu_handler,
             Rc::clone(&surface_manager),
             get_vertices_service,
-            get_vertex_indices_service.clone(),
+            get_vertex_indices_service,
         )?;
 
         Ok((renderer, window_manager))

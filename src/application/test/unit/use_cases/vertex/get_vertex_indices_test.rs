@@ -8,7 +8,7 @@ use crate::interfaces::out::vertex_repository::MockVertexRepository;
 fn get_vertex_indices_test() {
     // Arrange
     let mut presenter = MockPresenter::new();
-    let mut repository = MockVertexRepository::new();
+    let repository = Rc::new(RefCell::new(MockVertexRepository::new()));
 
     // Expect
     presenter
@@ -17,6 +17,7 @@ fn get_vertex_indices_test() {
         .with(predicate::eq(GetVertexIndicesDto { indices: vec![] }))
         .returning(|_| ());
     repository
+        .borrow_mut()
         .expect_get_vertex_indices()
         .once()
         .returning(|| vec![]);
