@@ -1,3 +1,5 @@
+use std::{cell::RefCell, rc::Rc};
+
 use crate::{
     dto::vertex::get_vertices_dto::GetVerticesDto,
     interfaces::{
@@ -6,31 +8,31 @@ use crate::{
     },
 };
 
-#[derive(Debug, PartialEq)]
-pub struct GetVerticesUseCase<'u, VR>
+#[derive(Clone, Debug, PartialEq)]
+pub struct GetVerticesUseCase<VR>
 where
     VR: VertexRepository,
 {
-    vertex_repository: &'u VR,
+    vertex_repository: Rc<RefCell<VR>>,
 }
 
-impl<'u, VR> GetVerticesUseCase<'u, VR>
+impl<VR> GetVerticesUseCase<VR>
 where
     VR: VertexRepository,
 {
-    pub fn new(vertex_repository: &'u VR) -> Self {
+    pub fn new(vertex_repository: Rc<RefCell<VR>>) -> Self {
         Self { vertex_repository }
     }
 }
 
-impl<'u, VR> GetVerticesInterface for GetVerticesUseCase<'u, VR>
+impl<VR> GetVerticesInterface for GetVerticesUseCase<VR>
 where
     VR: VertexRepository,
 {
     /// Use case to get vertices
     fn execute(&self, presenter: &mut dyn Presenter<GetVerticesDto>) {
         presenter.present(GetVerticesDto {
-            vertices: self.vertex_repository.get_vertices(),
+            vertices: self.vertex_repository.borrow().get_vertices(),
         })
     }
 }

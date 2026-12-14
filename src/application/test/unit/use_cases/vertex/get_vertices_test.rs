@@ -8,7 +8,7 @@ use crate::interfaces::out::vertex_repository::MockVertexRepository;
 fn get_vertices_test() {
     // Arrange
     let mut presenter = MockPresenter::new();
-    let mut repository = MockVertexRepository::new();
+    let repository = Rc::new(RefCell::new(MockVertexRepository::new()));
 
     // Expect
     presenter
@@ -16,10 +16,14 @@ fn get_vertices_test() {
         .once()
         .with(predicate::eq(GetVerticesDto { vertices: vec![] }))
         .returning(|_| ());
-    repository.expect_get_vertices().once().returning(|| vec![]);
+    repository
+        .borrow_mut()
+        .expect_get_vertices()
+        .once()
+        .returning(|| vec![]);
 
     // Arrange 2
-    let use_case = GetVerticesUseCase::new(&repository);
+    let use_case = GetVerticesUseCase::new(repository);
 
     // Act
     use_case.execute(&mut presenter);

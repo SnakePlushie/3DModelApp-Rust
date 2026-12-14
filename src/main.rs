@@ -1,3 +1,5 @@
+use std::{cell::RefCell, rc::Rc};
+
 use application::use_cases::vertex::{
     get_vertex_index::GetVertexIndicesUseCase, get_vertices::GetVerticesUseCase,
 };
@@ -34,15 +36,14 @@ fn start() -> Result<(), EventLoopError> {
     let key_mapper = KeyMapper;
     let window_event_mapper = WindowEventMapper::new(key_mapper);
 
-    let vertex_repository = VertexHeapRepository::new();
-    let vertex_repository_2 = VertexHeapRepository::new();
+    let vertex_repository = Rc::new(RefCell::new(VertexHeapRepository::new()));
 
-    let get_vertices_use_case = GetVerticesUseCase::new(&vertex_repository);
+    let get_vertices_use_case = GetVerticesUseCase::new(vertex_repository.clone());
     let get_vertices_presenter = GetVerticesPresenter::new();
     let get_vertices_service =
-        GetVerticesService::new(&get_vertices_use_case, get_vertices_presenter);
+        GetVerticesService::new(get_vertices_use_case, get_vertices_presenter);
 
-    let get_vertex_indices_use_case = GetVertexIndicesUseCase::new(vertex_repository_2);
+    let get_vertex_indices_use_case = GetVertexIndicesUseCase::new(vertex_repository.clone());
     let get_vertex_indices_presenter = GetVertexIndicesPresenter::new();
     let get_vertex_indices_service =
         GetVertexIndicesService::new(get_vertex_indices_use_case, get_vertex_indices_presenter);

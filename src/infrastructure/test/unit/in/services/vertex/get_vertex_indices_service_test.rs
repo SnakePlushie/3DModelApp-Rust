@@ -1,14 +1,7 @@
-use crate::{
-    r#in::presenters::vertex::get_vertex_indices_presenter::GetVertexIndicesPresenter,
-    out::heap::vertex_heap_repository::VertexHeapRepository,
-};
+use std::{cell::RefCell, rc::Rc};
 
 use super::*;
-use application::{
-    dto::vertex::get_vertex_indices_dto::GetVertexIndicesDto,
-    interfaces::r#in::presenter_core::Presenter as PresenterCore,
-    use_cases::vertex::get_vertex_index::GetVertexIndicesUseCase,
-};
+use application::interfaces::r#in::presenter_core::Presenter as PresenterCore;
 use mockall::mock;
 
 // Need to mock the presenter to chooose the if the result is Ok or Err
@@ -26,18 +19,19 @@ mock! {
 #[test]
 fn new_vertex_service_test() {
     // Arrange
-    let use_case = GetVertexIndicesUseCase::new(VertexHeapRepository::new());
+    let repository = Rc::new(RefCell::new(VertexHeapRepository::new()));
+    let use_case = GetVertexIndicesUseCase::new(repository);
     let presenter = GetVertexIndicesPresenter::new();
 
     // Act
-    let vertex_service = GetVertexIndicesServiceTemplate::new(use_case, presenter);
+    let vertex_service = GetVertexIndicesServiceTemplate::new(use_case.clone(), presenter.clone());
 
     // Assert
     assert_eq!(
         vertex_service,
         GetVertexIndicesServiceTemplate {
-            use_case: GetVertexIndicesUseCase::new(VertexHeapRepository::new()),
-            presenter: GetVertexIndicesPresenter::new(),
+            use_case,
+            presenter,
         }
     )
 }
@@ -45,8 +39,9 @@ fn new_vertex_service_test() {
 #[test]
 fn get_vertex_indices_test() {
     // Arrange
+    let repository = Rc::new(RefCell::new(VertexHeapRepository::new()));
+    let use_case = GetVertexIndicesUseCase::new(repository);
     let presenter = GetVertexIndicesPresenter::new();
-    let use_case = GetVertexIndicesUseCase::new(VertexHeapRepository::new());
     let mut vertex_service = GetVertexIndicesServiceTemplate::new(use_case, presenter);
 
     // Act
@@ -59,8 +54,9 @@ fn get_vertex_indices_test() {
 #[test]
 fn get_vertex_indices_failure_test() {
     // Arrange
+    let repository = Rc::new(RefCell::new(VertexHeapRepository::new()));
+    let use_case = GetVertexIndicesUseCase::new(repository);
     let mut presenter = MockGetVertexIndicesPresenter::new();
-    let use_case = GetVertexIndicesUseCase::new(VertexHeapRepository::new());
 
     // Expect
     presenter
@@ -70,7 +66,7 @@ fn get_vertex_indices_failure_test() {
     presenter.expect_present().once().returning(|_| ());
 
     // Arrange 2
-    let mut vertex_service = GetVertexIndicesServiceTemplate::new(use_case, presenter);
+    let mut vertex_service = GetVertexIndicesServiceTemplate::new(use_case.clone(), presenter);
 
     // Act
     let result = vertex_service.get_vertex_indices();
