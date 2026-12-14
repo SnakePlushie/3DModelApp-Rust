@@ -1,6 +1,6 @@
 use crate::value_objects::{color::Color, position::Position};
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Vertex {
     position: Position,
     color: Color,
