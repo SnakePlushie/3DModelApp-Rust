@@ -1,3 +1,5 @@
+use std::vec;
+
 use application::interfaces::out::vertex_repository::VertexRepository;
 use domain::entities::vertex::Vertex;
 
@@ -9,10 +11,9 @@ pub struct VertexHeapRepository {
 
 impl VertexHeapRepository {
     pub fn new() -> Self {
-        let indices = &[0, 1, 4, 1, 2, 4, 2, 3, 4];
         Self {
             vertices: vec![],
-            indices: indices.to_vec(),
+            indices: vec![],
         }
     }
 }

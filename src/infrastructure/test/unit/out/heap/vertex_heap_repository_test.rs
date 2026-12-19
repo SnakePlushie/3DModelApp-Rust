@@ -2,10 +2,6 @@ use domain::value_objects::{color::Color, position::Position};
 
 use super::*;
 
-fn initial_indices() -> Vec<u16> {
-    [0, 1, 4, 1, 2, 4, 2, 3, 4].to_vec()
-}
-
 #[test]
 fn new_vertex_repository_test() {
     // Act
@@ -16,7 +12,7 @@ fn new_vertex_repository_test() {
         vertex_repository,
         VertexHeapRepository {
             vertices: vec![],
-            indices: initial_indices(),
+            indices: vec![],
         }
     );
 }
@@ -61,13 +57,27 @@ fn get_vertices_diversty_test() {
 #[test]
 fn get_vertex_indices_test() {
     // Arrange
+    let mut vertex_repository = VertexHeapRepository::new();
+    let indices = &[1, 2, 3];
+    vertex_repository.add_vertex_indices(&mut indices.to_vec());
+
+    // Act
+    let vertex_indices = vertex_repository.get_vertex_indices();
+
+    // Assert
+    assert_eq!(vertex_indices, indices.to_vec());
+}
+
+#[test]
+fn get_vertex_indices_diversity_test() {
+    // Arrange
     let vertex_repository = VertexHeapRepository::new();
 
     // Act
     let vertex_indices = vertex_repository.get_vertex_indices();
 
     // Assert
-    assert_eq!(vertex_indices, initial_indices());
+    assert_eq!(vertex_indices, vec![]);
 }
 
 #[test]
@@ -126,7 +136,7 @@ fn add_vertex_diversity_test() {
 fn add_vertex_indices_test() {
     // Arrange
     let mut vertex_repository = VertexHeapRepository::new();
-    let mut expected = initial_indices();
+    let mut expected = vec![];
     let new_indices = &[1, 2, 3];
     expected.append(&mut new_indices.to_vec());
 
@@ -141,7 +151,7 @@ fn add_vertex_indices_test() {
 fn add_vertex_indices_diversity_test() {
     // Arrange
     let mut vertex_repository = VertexHeapRepository::new();
-    let mut expected = initial_indices();
+    let mut expected = vec![];
     let new_indices = &[4, 5, 6];
     expected.append(&mut new_indices.to_vec());
 
