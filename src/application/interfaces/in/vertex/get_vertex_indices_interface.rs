@@ -5,5 +5,5 @@ use crate::{
 
 pub trait GetVertexIndicesInterface {
     /// Use case interface to get vertex indices
-    fn execute<T: Presenter<GetVertexIndicesDto>>(&self, presenter: &mut T);
+    fn execute(&self, presenter: &mut dyn Presenter<GetVertexIndicesDto>);
 }

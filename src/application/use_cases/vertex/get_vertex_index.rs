@@ -30,10 +30,7 @@ where
     VR: VertexRepository,
 {
     /// Use case to get vertices
-    fn execute<P>(&self, presenter: &mut P)
-    where
-        P: Presenter<GetVertexIndicesDto>,
-    {
+    fn execute(&self, presenter: &mut dyn Presenter<GetVertexIndicesDto>) {
         presenter.present(GetVertexIndicesDto {
             indices: self.vertex_repository.borrow().get_vertex_indices(),
         })
