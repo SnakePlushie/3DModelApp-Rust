@@ -1,4 +1,3 @@
-use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use log::{error, info};
 use std::{cell::RefCell, mem::size_of, rc::Rc};
 use wgpu::{
@@ -20,17 +19,22 @@ use crate::r#in::{
     output::vertex::vertex_output::VertexOutput,
 };
 use crate::r#in::{
-    output::vertex::get_vertices_output::GetVerticesOutput,
-    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
-    services::vertex::get_vertices_service::GetVerticesService,
+    output::vertex::{
+        get_vertex_indices_output::GetVertexIndicesOutput, get_vertices_output::GetVerticesOutput,
+    },
+    services::vertex::{
+        get_vertex_indices_service::GetVertexIndicesService,
+        get_vertices_service::GetVerticesService,
+    },
 };
 
 pub struct Renderer {
     render_pipeline: RenderPipeline, // Defines the GPU rendering pipeline. Describes shaders, vertex formats, primitive assembly, etc.
     vertex_buffer: Buffer,
+    index_buffer: Buffer,
     gpu_handler: Rc<RefCell<GPUHandler>>,
     surface_manager: Rc<RefCell<SurfaceManager>>,
-    get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+    get_vertex_indices_service: GetVertexIndicesService,
 }
 
 impl Renderer {
@@ -38,7 +42,8 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
-        mut get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+        mut get_vertices_service: GetVerticesService,
+        mut get_vertex_indices_service: GetVertexIndicesService,
     ) -> Result<Self, RendererError> {
         let render_pipeline: RenderPipeline;
         {
@@ -50,10 +55,17 @@ impl Renderer {
             );
         }
 
-        let output = get_vertices_service.get_vertices().unwrap_or_else(|error| {
+        let vertices_output = get_vertices_service.get_vertices().unwrap_or_else(|error| {
             error!("{}", error.to_string());
             return GetVerticesOutput { value: vec![] };
         });
+
+        let indices_output = get_vertex_indices_service
+            .get_vertex_indices()
+            .unwrap_or_else(|error| {
+                error!("{}", error.to_string());
+                return GetVertexIndicesOutput { value: vec![] };
+            });
 
         let vertex_buffer =
             gpu_handler
@@ -61,16 +73,24 @@ impl Renderer {
                 .get_device()?
                 .create_buffer_init(&BufferInitDescriptor {
                     label: Some("Vertex Buffer"),
-                    contents: bytemuck::cast_slice(&output.value.as_slice()),
+                    contents: bytemuck::cast_slice(&vertices_output.value.as_slice()),
                     usage: BufferUsages::VERTEX,
                 });
+        let index_buffer = gpu_handler.borrow().get_device()?.create_buffer_init(
+            &wgpu::util::BufferInitDescriptor {
+                label: Some("Index Buffer"),
+                contents: bytemuck::cast_slice(&indices_output.value.as_slice()),
+                usage: wgpu::BufferUsages::INDEX,
+            },
+        );
 
         Ok(Self {
             render_pipeline,
             vertex_buffer,
+            index_buffer,
             gpu_handler,
             surface_manager,
-            get_vertices_service,
+            get_vertex_indices_service,
         })
     }
 
@@ -204,16 +224,17 @@ impl Renderer {
         });
 
         let output = self
-            .get_vertices_service
-            .get_vertices()
+            .get_vertex_indices_service
+            .get_vertex_indices()
             .unwrap_or_else(|error| {
                 error!("{}", error.to_string());
-                return GetVerticesOutput { value: vec![] };
+                return GetVertexIndicesOutput { value: vec![] };
             });
 
-        render_pass.set_pipeline(&self.render_pipeline); // 2.
+        render_pass.set_pipeline(&self.render_pipeline);
         render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
-        render_pass.draw(0..(output.value.len() as u32), 0..1); // 3.
+        render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16); // 1.
+        render_pass.draw_indexed(0..output.value.len() as u32, 0, 0..1); // 2.
     }
 
     fn get_vertex_descriptor() -> VertexBufferLayout<'static> {

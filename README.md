@@ -30,5 +30,6 @@ Subolders designations :
   - In:
     - Controller: input requests to the application
     - Presenter: mapper / formatter for domain data, injected by controller in use case
-  - Out:
-    - Gateway: outgoing requests from the application
+  - Out (or Gateways):
+    - Adapter: implementation for outgoing requests from the application, get the data and format for the contrat
+    - Storage : type of storage with necessary repositiory and methods inside 

@@ -1,10 +1,9 @@
-use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use winit::event::WindowEvent;
 use winit::event_loop::ActiveEventLoop;
 
 use crate::r#in::controllers::application_controller::application::helpers::application_manager::ApplicationManager;
 use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
-use crate::r#in::presenters::vertex::get_vertices_presenter::GetVerticesPresenter;
+use crate::r#in::services::vertex::get_vertex_indices_service::GetVertexIndicesService;
 use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 
 use super::mappers::window_event_mapper::WindowEventMapper;
@@ -12,27 +11,33 @@ use super::mappers::window_event_mapper::WindowEventMapper;
 pub struct App {
     application_manager: Option<ApplicationManager>,
     window_event_mapper: WindowEventMapper,
-    get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+    get_vertices_service: GetVerticesService,
+    get_vertex_indices_service: GetVertexIndicesService,
 }
 
 impl App {
     /// WindowEventMapper constructor
     pub fn new(
         window_event_mapper: WindowEventMapper,
-        get_vertices_service: GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+        get_vertices_service: GetVerticesService,
+        get_vertex_indices_service: GetVertexIndicesService,
     ) -> Self {
         Self {
             application_manager: None,
             window_event_mapper,
             get_vertices_service,
+            get_vertex_indices_service,
         }
     }
 
     /// Getter for the 'get vertices service'
-    pub fn get_get_vertices_service(
-        &self,
-    ) -> GetVerticesService<GetVerticesUseCase, GetVerticesPresenter> {
+    pub fn get_get_vertices_service(&self) -> GetVerticesService {
         self.get_vertices_service.clone()
+    }
+
+    /// Getter for the 'get vertex indices service'
+    pub fn get_get_vertex_indices_service(&self) -> GetVertexIndicesService {
+        self.get_vertex_indices_service.clone()
     }
 
     /// Setter for a application manager

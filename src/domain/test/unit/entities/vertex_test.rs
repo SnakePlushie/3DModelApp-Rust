@@ -15,7 +15,7 @@ fn create_game_test() {
     };
 
     // Act
-    let vertex = Vertex::new(position, color);
+    let vertex = Vertex::new(position.clone(), color.clone());
 
     // Assert
     assert_eq!(vertex, Vertex { position, color });
@@ -35,7 +35,7 @@ fn get_position_test() {
         b: 1.0,
     };
 
-    let vertex = Vertex::new(position, color);
+    let vertex = Vertex::new(position.clone(), color.clone());
 
     // Act
     let result = vertex.get_position();
@@ -58,7 +58,7 @@ fn get_color_test() {
         b: 1.0,
     };
 
-    let vertex = Vertex::new(position, color);
+    let vertex = Vertex::new(position, color.clone());
 
     // Act
     let result = vertex.get_color();
@@ -89,7 +89,7 @@ fn set_position_test() {
     let mut vertex = Vertex::new(position, color);
 
     // Act
-    vertex.set_position(position_target);
+    vertex.set_position(position_target.clone());
 
     // Assert
     assert_eq!(vertex.get_position(), &position_target);
@@ -117,7 +117,7 @@ fn set_color_test() {
     let mut vertex = Vertex::new(position, color);
 
     // Act
-    vertex.set_color(color_target);
+    vertex.set_color(color_target.clone());
 
     // Assert
     assert_eq!(vertex.get_color(), &color_target);

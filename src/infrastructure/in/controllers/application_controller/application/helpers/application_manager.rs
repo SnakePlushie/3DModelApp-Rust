@@ -1,10 +1,10 @@
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
-use application::use_cases::vertex::get_vertices::GetVerticesUseCase;
 use log::info;
 use winit::window::Window;
 
 use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
+use crate::r#in::services::vertex::get_vertex_indices_service::GetVertexIndicesService;
 use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 use crate::r#in::{
     controllers::application_controller::application::{
@@ -14,7 +14,6 @@ use crate::r#in::{
             window_manager::WindowManager,
         },
     },
-    presenters::vertex::get_vertices_presenter::GetVerticesPresenter,
 };
 
 pub struct ApplicationManager {
@@ -34,7 +33,8 @@ impl ApplicationManager {
     // Construstor helper for the application manager
     pub async fn create(
         window: Arc<Window>,
-        get_vertices_service: &mut GetVerticesService<GetVerticesUseCase, GetVerticesPresenter>,
+        get_vertices_service: GetVerticesService,
+        get_vertex_indices_service: GetVertexIndicesService,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
@@ -64,7 +64,8 @@ impl ApplicationManager {
         let renderer = Renderer::new(
             gpu_handler,
             Rc::clone(&surface_manager),
-            get_vertices_service.clone(),
+            get_vertices_service,
+            get_vertex_indices_service,
         )?;
 
         Ok((renderer, window_manager))
