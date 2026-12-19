@@ -108,3 +108,53 @@ fn get_vertex_indices_test() {
     // Assert
     assert_eq!(vertex_indices, initial_indices());
 }
+
+#[test]
+fn add_vertex_test() {
+    // Arrange
+    let mut vertex_repository = VertexHeapRepository::new();
+    let mut expected = initial_vertices();
+    let new_vertex = Vertex::new(
+        Position {
+            x: 0.1,
+            y: 8.2347359,
+            z: 1.0,
+        },
+        Color {
+            r: 0.2,
+            g: 0.1,
+            b: 0.1,
+        },
+    );
+    expected.push(new_vertex.clone());
+    // Act
+    vertex_repository.add_vertex(new_vertex);
+
+    // Assert
+    assert_eq!(vertex_repository.get_vertices(), expected);
+}
+
+#[test]
+fn add_vertex_diversity_test() {
+    // Arrange
+    let mut vertex_repository = VertexHeapRepository::new();
+    let mut expected = initial_vertices();
+    let new_vertex = Vertex::new(
+        Position {
+            x: 0.8,
+            y: 8.9,
+            z: 1.1,
+        },
+        Color {
+            r: 0.3,
+            g: 0.3,
+            b: 0.64,
+        },
+    );
+    expected.push(new_vertex.clone());
+    // Act
+    vertex_repository.add_vertex(new_vertex);
+
+    // Assert
+    assert_eq!(vertex_repository.get_vertices(), expected);
+}

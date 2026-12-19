@@ -90,6 +90,10 @@ impl VertexRepository for VertexHeapRepository {
     fn get_vertex_indices(&self) -> Vec<u16> {
         self.indices.clone()
     }
+
+    fn add_vertex(&mut self, vertex: Vertex) {
+        self.vertices.push(vertex);
+    }
 }
 
 #[cfg(test)]
