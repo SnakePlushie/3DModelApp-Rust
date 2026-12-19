@@ -12,4 +12,7 @@ pub trait VertexRepository {
 
     /// Add vertex to the repository
     fn add_vertex(&mut self, vertex: Vertex);
+
+    /// Add indices to the repository
+    fn add_vertex_indices(&mut self, indices: &mut Vec<u16>);
 }

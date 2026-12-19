@@ -29,6 +29,10 @@ impl VertexRepository for VertexHeapRepository {
     fn add_vertex(&mut self, vertex: Vertex) {
         self.vertices.push(vertex);
     }
+
+    fn add_vertex_indices(&mut self, indices: &mut Vec<u16>) {
+        self.indices.append(indices);
+    }
 }
 
 #[cfg(test)]

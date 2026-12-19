@@ -88,6 +88,7 @@ fn add_vertex_test() {
         },
     );
     expected.push(new_vertex.clone());
+
     // Act
     vertex_repository.add_vertex(new_vertex);
 
@@ -113,9 +114,40 @@ fn add_vertex_diversity_test() {
         },
     );
     expected.push(new_vertex.clone());
+
     // Act
     vertex_repository.add_vertex(new_vertex);
 
     // Assert
     assert_eq!(vertex_repository.get_vertices(), expected);
+}
+
+#[test]
+fn add_vertex_indices_test() {
+    // Arrange
+    let mut vertex_repository = VertexHeapRepository::new();
+    let mut expected = initial_indices();
+    let new_indices = &[1, 2, 3];
+    expected.append(&mut new_indices.to_vec());
+
+    // Act
+    vertex_repository.add_vertex_indices(&mut new_indices.to_vec());
+
+    // Assert
+    assert_eq!(vertex_repository.get_vertex_indices(), expected);
+}
+
+#[test]
+fn add_vertex_indices_diversity_test() {
+    // Arrange
+    let mut vertex_repository = VertexHeapRepository::new();
+    let mut expected = initial_indices();
+    let new_indices = &[4, 5, 6];
+    expected.append(&mut new_indices.to_vec());
+
+    // Act
+    vertex_repository.add_vertex_indices(&mut new_indices.to_vec());
+
+    // Assert
+    assert_eq!(vertex_repository.get_vertex_indices(), expected);
 }
