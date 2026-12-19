@@ -36,7 +36,7 @@ thread_local! {
 }
 
 impl Factory {
-    fn get_vertex_repository() -> Rc<RefCell<VertexHeapRepository>> {
+    pub fn get_vertex_repository() -> Rc<RefCell<VertexHeapRepository>> {
         VERTEX_REPOSITORY.with(Rc::clone)
     }
 

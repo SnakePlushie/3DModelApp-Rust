@@ -1,27 +1,10 @@
-use std::{cell::RefCell, rc::Rc};
-
 mod init;
-use init::factory::Factory;
 
-use application::use_cases::vertex::{
-    get_vertex_index::GetVertexIndicesUseCase, get_vertices::GetVerticesUseCase,
-};
-use infrastructure::{
-    r#in::{
-        controllers::application_controller::application::app::App,
-        presenters::vertex::{
-            get_vertex_indices_presenter::GetVertexIndicesPresenter,
-            get_vertices_presenter::GetVerticesPresenter,
-        },
-        services::vertex::{
-            get_vertex_indices_service::GetVertexIndicesService,
-            get_vertices_service::GetVerticesService,
-        },
-    },
-    out::heap::vertex_heap_repository::VertexHeapRepository,
-};
+use infrastructure::r#in::controllers::application_controller::application::app::App;
 
 use winit::{error::EventLoopError, event_loop::EventLoop};
+
+use crate::init::{factory::Factory, scene::InitScene};
 
 fn main() {
     println!("Hello World");
@@ -38,6 +21,9 @@ fn start() -> Result<(), EventLoopError> {
         Factory::get_vertices_service(),
         Factory::get_vertex_indices_service(),
     );
+
+    let vertex_repository = Factory::get_vertex_repository();
+    InitScene::init(vertex_repository);
 
     event_loop.run_app(&mut app)?;
 
