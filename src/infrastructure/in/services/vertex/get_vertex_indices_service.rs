@@ -15,7 +15,7 @@ use crate::{
     out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
-type GetVertexIndicesUseCase = GetVertexIndicesUseCaseTemplate<VertexHeapRepository>;
+pub type GetVertexIndicesUseCase = GetVertexIndicesUseCaseTemplate<VertexHeapRepository>;
 pub type GetVertexIndicesService =
     GetVertexIndicesServiceTemplate<GetVertexIndicesUseCase, GetVertexIndicesPresenter>;
 

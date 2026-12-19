@@ -864,6 +864,7 @@ name = "modelApp"
 version = "0.1.0"
 dependencies = [
  "application",
+ "domain",
  "env_logger",
  "infrastructure",
  "log",

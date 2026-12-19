@@ -15,7 +15,7 @@ use crate::{
     out::heap::vertex_heap_repository::VertexHeapRepository,
 };
 
-type GetVerticesUseCase = GetVerticesUseCaseTemplate<VertexHeapRepository>;
+pub type GetVerticesUseCase = GetVerticesUseCaseTemplate<VertexHeapRepository>;
 pub type GetVerticesService = GetVerticesServiceTemplate<GetVerticesUseCase, GetVerticesPresenter>;
 
 #[derive(Clone, Debug, PartialEq)]
