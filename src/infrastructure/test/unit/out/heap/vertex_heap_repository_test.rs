@@ -41,11 +41,8 @@ fn get_vertices_diversty_test() {
             y: 23424.2347358,
             z: -1.0,
         },
-        Some(Color {
-            r: 0.27,
-            g: 0.8,
-            b: 0.02,
-        }),
+        None,
+        None,
         None,
     );
     vertex_repository.add_vertex(vertex.clone());
@@ -95,6 +92,7 @@ fn add_vertex_test() {
             z: 1.0,
         },
         None,
+        None,
         Some(TextureCoordinates { u: 0.2, v: 0.1 }),
     );
     expected.push(new_vertex.clone());
@@ -122,7 +120,8 @@ fn add_vertex_diversity_test() {
             g: 0.3,
             b: 0.64,
         }),
-        Some(TextureCoordinates { u: 0.0, v: 4.2 }),
+        Some(2),
+        None,
     );
     expected.push(new_vertex.clone());
 

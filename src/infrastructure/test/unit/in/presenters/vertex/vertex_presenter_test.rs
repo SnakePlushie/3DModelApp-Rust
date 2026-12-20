@@ -17,8 +17,14 @@ fn to_vertex_output_test() {
         g: 0.004,
         b: 1.0,
     };
+    let texture_id = 9;
     let texture_coordinates = TextureCoordinates { u: 0.1, v: 0.004 };
-    let vertex = Vertex::new(position, Some(color), Some(texture_coordinates));
+    let vertex = Vertex::new(
+        position,
+        Some(color),
+        Some(texture_id),
+        Some(texture_coordinates),
+    );
 
     // Act
     let vertex_ouput = VertexOutput::from(vertex);
@@ -42,12 +48,7 @@ fn to_vertex_output_diversity_test() {
         y: 1.0,
         z: f32::MIN,
     };
-    let color = Color {
-        r: 0.8,
-        g: 0.1,
-        b: 0.7,
-    };
-    let vertex = Vertex::new(position, Some(color), None);
+    let vertex = Vertex::new(position, None, None, None);
 
     // Act
     let vertex_ouput = VertexOutput::from(vertex);

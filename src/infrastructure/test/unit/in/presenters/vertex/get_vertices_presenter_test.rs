@@ -46,9 +46,10 @@ fn present_diversity_test() {
         y: 1.0,
         z: f32::MIN,
     };
+    let texture_id = 1;
     let texture_coordinates = TextureCoordinates { u: 0.8, v: 0.1 };
-    let vertex1 = Vertex::new(position1, Some(color), None);
-    let vertex2 = Vertex::new(position2, None, Some(texture_coordinates));
+    let vertex1 = Vertex::new(position1, Some(color), Some(texture_id), None);
+    let vertex2 = Vertex::new(position2, None, None, Some(texture_coordinates));
     let mut presenter = GetVerticesPresenter::new();
     let dto = GetVerticesDto {
         vertices: vec![vertex1, vertex2],
@@ -105,7 +106,7 @@ fn get_output_diversity_test() {
         b: 1.0,
     };
     let texture_coordinates = TextureCoordinates { u: 24.0, v: 0.001 };
-    let vertex = Vertex::new(position, Some(color), Some(texture_coordinates));
+    let vertex = Vertex::new(position, Some(color), None, Some(texture_coordinates));
 
     let dto = GetVerticesDto {
         vertices: vec![vertex],

@@ -23,6 +23,7 @@ impl InitScene {
                 g: 0.0,
                 b: 0.5,
             }),
+            Some(1),
             Some(TextureCoordinates {
                 u: 0.4131759,
                 v: 0.00759614,
@@ -39,6 +40,7 @@ impl InitScene {
                 g: 0.0,
                 b: 0.5,
             }),
+            Some(1),
             Some(TextureCoordinates {
                 u: 0.0048659444,
                 v: 0.43041354,
@@ -55,6 +57,7 @@ impl InitScene {
                 g: 0.0,
                 b: 0.5,
             }),
+            Some(1),
             Some(TextureCoordinates {
                 u: 0.28081453,
                 v: 0.949397,
@@ -71,6 +74,7 @@ impl InitScene {
                 g: 0.0,
                 b: 0.5,
             }),
+            Some(1),
             Some(TextureCoordinates {
                 u: 0.85967,
                 v: 0.84732914,
@@ -87,6 +91,7 @@ impl InitScene {
                 g: 0.0,
                 b: 0.5,
             }),
+            Some(1),
             Some(TextureCoordinates {
                 u: 0.9414737,
                 v: 0.2652641,
