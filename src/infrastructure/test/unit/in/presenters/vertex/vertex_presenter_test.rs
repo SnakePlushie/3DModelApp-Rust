@@ -1,4 +1,6 @@
-use domain::value_objects::{color::Color, position::Position};
+use domain::value_objects::{
+    color::Color, position::Position, texture_coordinates::TextureCoordinates,
+};
 
 use super::*;
 
@@ -15,7 +17,8 @@ fn to_vertex_output_test() {
         g: 0.004,
         b: 1.0,
     };
-    let vertex = Vertex::new(position, color);
+    let texture_coordinates = TextureCoordinates { u: 0.1, v: 0.004 };
+    let vertex = Vertex::new(position, Some(color), Some(texture_coordinates));
 
     // Act
     let vertex_ouput = VertexOutput::from(vertex);
@@ -25,7 +28,7 @@ fn to_vertex_output_test() {
         vertex_ouput,
         VertexOutput {
             position: [1.0, 3.4, 0.001],
-            color: [0.1, 0.004, 1.0]
+            color: [0.1, 0.004, 1.0],
         }
     )
 }
@@ -43,7 +46,7 @@ fn to_vertex_output_diversity_test() {
         g: 0.1,
         b: 0.7,
     };
-    let vertex = Vertex::new(position, color);
+    let vertex = Vertex::new(position, Some(color), None);
 
     // Act
     let vertex_ouput = VertexOutput::from(vertex);
