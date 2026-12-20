@@ -2,12 +2,14 @@ use std::fmt::Display;
 
 use crate::r#in::controllers::application_controller::application::errors::{
     gpu_handler_error::GPUHandlerError, surface_manager_error::SurfaceManagerError,
+    texture_manager_error::TextureManagerError,
 };
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub enum RendererError {
     SurfaceManagerError(SurfaceManagerError),
     GPUHandlerError(GPUHandlerError),
+    TextureManagerError(TextureManagerError),
 }
 
 impl Display for RendererError {
@@ -18,6 +20,9 @@ impl Display for RendererError {
             }
             Self::GPUHandlerError(error) => {
                 write!(f, "GPUHandlerError: {}", error.to_string())
+            }
+            Self::TextureManagerError(error) => {
+                write!(f, "TextureManagerError: {}", error.to_string())
             }
         }
     }
@@ -32,6 +37,12 @@ impl From<SurfaceManagerError> for RendererError {
 impl From<GPUHandlerError> for RendererError {
     fn from(value: GPUHandlerError) -> Self {
         Self::GPUHandlerError(value)
+    }
+}
+
+impl From<TextureManagerError> for RendererError {
+    fn from(value: TextureManagerError) -> Self {
+        Self::TextureManagerError(value)
     }
 }
 

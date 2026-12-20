@@ -54,7 +54,7 @@ mod tests {
     #[test]
     fn io_error_to_string_test() {
         let error = TextureManagerError::IOError(io::ErrorKind::Interrupted.into());
-        assert_eq!(error.to_string(), "IOError: ");
+        assert_eq!(error.to_string(), "IOError: operation interrupted");
     }
 
     #[test]

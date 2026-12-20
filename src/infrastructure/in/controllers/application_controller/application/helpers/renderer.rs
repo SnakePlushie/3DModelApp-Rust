@@ -1,9 +1,9 @@
 use log::{error, info};
 use std::{cell::RefCell, mem::size_of, rc::Rc};
 use wgpu::{
-    BlendState, Buffer, BufferAddress, BufferUsages, Color, ColorTargetState, ColorWrites,
-    CommandEncoder, CommandEncoderDescriptor, Device, Face, FragmentState, FrontFace, LoadOp,
-    MultisampleState, Operations, PipelineCompilationOptions, PipelineLayoutDescriptor,
+    BindGroupLayout, BlendState, Buffer, BufferAddress, BufferUsages, Color, ColorTargetState,
+    ColorWrites, CommandEncoder, CommandEncoderDescriptor, Device, Face, FragmentState, FrontFace,
+    LoadOp, MultisampleState, Operations, PipelineCompilationOptions, PipelineLayoutDescriptor,
     PolygonMode, PrimitiveState, PrimitiveTopology, RenderPassColorAttachment,
     RenderPassDescriptor, RenderPipeline, RenderPipelineDescriptor, ShaderModuleDescriptor,
     ShaderSource, StoreOp, TextureFormat, TextureView, TextureViewDescriptor, VertexAttribute,
@@ -13,8 +13,11 @@ use wgpu::{
 
 use crate::r#in::{
     controllers::application_controller::application::{
-        errors::renderer_error::RendererError,
-        helpers::{gpu_handler::GPUHandler, surface_manager::SurfaceManager},
+        errors::{renderer_error::RendererError, texture_manager_error::TextureManagerError},
+        helpers::{
+            gpu_handler::GPUHandler, surface_manager::SurfaceManager,
+            texture_manager::TextureManager,
+        },
     },
     output::vertex::vertex_output::VertexOutput,
 };
@@ -34,6 +37,7 @@ pub struct Renderer {
     index_buffer: Buffer,
     gpu_handler: Rc<RefCell<GPUHandler>>,
     surface_manager: Rc<RefCell<SurfaceManager>>,
+    texture_manager: Rc<RefCell<TextureManager>>,
     get_vertex_indices_service: GetVertexIndicesService,
 }
 
@@ -42,6 +46,7 @@ impl Renderer {
     pub fn new(
         gpu_handler: Rc<RefCell<GPUHandler>>,
         surface_manager: Rc<RefCell<SurfaceManager>>,
+        texture_manager: Rc<RefCell<TextureManager>>,
         mut get_vertices_service: GetVerticesService,
         mut get_vertex_indices_service: GetVertexIndicesService,
     ) -> Result<Self, RendererError> {
@@ -49,9 +54,14 @@ impl Renderer {
         {
             let surface_manager_ref = surface_manager.borrow();
             let surface_configuration = surface_manager_ref.get_surface_configuration()?;
+            let texture_bind_group_layout = texture_manager
+                .borrow()
+                .get_texture_bind_group_layout(gpu_handler.clone())?;
+
             render_pipeline = Self::get_render_pipeline(
                 gpu_handler.borrow().get_device()?,
                 &surface_configuration.format,
+                &texture_bind_group_layout,
             );
         }
 
@@ -90,6 +100,7 @@ impl Renderer {
             index_buffer,
             gpu_handler,
             surface_manager,
+            texture_manager,
             get_vertex_indices_service,
         })
     }
@@ -124,7 +135,7 @@ impl Renderer {
             });
 
         // Has method for the drawing
-        self.set_render_pass(&mut encoder, &view);
+        self.set_render_pass(&mut encoder, &view)?;
 
         // submit will accept anything that implements IntoIter
         self.gpu_handler
@@ -140,7 +151,11 @@ impl Renderer {
     }
 
     /// Getter for the render pipeline
-    fn get_render_pipeline(device: &Device, config_format: &TextureFormat) -> RenderPipeline {
+    fn get_render_pipeline(
+        device: &Device,
+        config_format: &TextureFormat,
+        texture_bind_group_layout: &BindGroupLayout,
+    ) -> RenderPipeline {
         let shader = device.create_shader_module(ShaderModuleDescriptor {
             label: Some("Shader"),
             source: ShaderSource::Wgsl(include_str!("../../../../../../shader/shader.wgsl").into()),
@@ -148,7 +163,7 @@ impl Renderer {
 
         let render_pipeline_layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
             label: Some("Render Pipeline Layout"),
-            bind_group_layouts: &[],
+            bind_group_layouts: &[Some(texture_bind_group_layout)],
             immediate_size: 0,
         });
 
@@ -199,7 +214,11 @@ impl Renderer {
     }
 
     /// Do the render pass
-    fn set_render_pass(&mut self, encoder: &mut CommandEncoder, view: &TextureView) {
+    fn set_render_pass(
+        &mut self,
+        encoder: &mut CommandEncoder,
+        view: &TextureView,
+    ) -> Result<(), TextureManagerError> {
         let mut render_pass = encoder.begin_render_pass(&RenderPassDescriptor {
             label: Some("Render Pass"),
             color_attachments: &[Some(RenderPassColorAttachment {
@@ -232,9 +251,18 @@ impl Renderer {
             });
 
         render_pass.set_pipeline(&self.render_pipeline);
+        render_pass.set_bind_group(
+            0,
+            &self
+                .texture_manager
+                .borrow()
+                .get_texture_bind_group(self.gpu_handler.clone(), "test.jpg")?,
+            &[],
+        ); // NEW!
         render_pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
         render_pass.set_index_buffer(self.index_buffer.slice(..), wgpu::IndexFormat::Uint16); // 1.
         render_pass.draw_indexed(0..output.value.len() as u32, 0, 0..1); // 2.
+        Ok(())
     }
 
     fn get_vertex_descriptor() -> VertexBufferLayout<'static> {

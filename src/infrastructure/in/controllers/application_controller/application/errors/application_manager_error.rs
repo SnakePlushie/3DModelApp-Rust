@@ -5,7 +5,7 @@ use crate::r#in::controllers::application_controller::application::errors::{
     surface_manager_error::SurfaceManagerError,
 };
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub enum ApplicationManagerError {
     SurfaceManagerError(SurfaceManagerError),
     GPUHandlerError(GPUHandlerError),

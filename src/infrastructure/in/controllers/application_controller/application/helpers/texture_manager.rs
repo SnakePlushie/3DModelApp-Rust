@@ -1,11 +1,12 @@
-use std::{cell::RefCell, fs, rc::Rc};
+use std::{cell::RefCell, fs, path::Path, rc::Rc};
 
 use wgpu::{
-    AddressMode, BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayoutDescriptor,
-    BindGroupLayoutEntry, BindingResource, BindingType, Extent3d, FilterMode, MipmapFilterMode,
-    Origin3d, Sampler, SamplerBindingType, SamplerDescriptor, ShaderStages, TexelCopyBufferLayout,
-    TexelCopyTextureInfo, TextureAspect, TextureDescriptor, TextureDimension, TextureFormat,
-    TextureSampleType, TextureUsages, TextureView, TextureViewDescriptor, TextureViewDimension,
+    AddressMode, BindGroup, BindGroupDescriptor, BindGroupEntry, BindGroupLayout,
+    BindGroupLayoutDescriptor, BindGroupLayoutEntry, BindingResource, BindingType, Extent3d,
+    FilterMode, MipmapFilterMode, Origin3d, Sampler, SamplerBindingType, SamplerDescriptor,
+    ShaderStages, TexelCopyBufferLayout, TexelCopyTextureInfo, TextureAspect, TextureDescriptor,
+    TextureDimension, TextureFormat, TextureSampleType, TextureUsages, TextureView,
+    TextureViewDescriptor, TextureViewDimension,
 };
 
 use crate::r#in::controllers::application_controller::application::{
@@ -20,7 +21,10 @@ impl TextureManager {
         gpu_handler: Rc<RefCell<GPUHandler>>,
         file: &str,
     ) -> Result<(TextureView, Sampler), TextureManagerError> {
-        let bytes = fs::read(file)?;
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../textures")
+            .join(file);
+        let bytes = fs::read(path)?;
         let image = image::load_from_memory(&bytes)?;
 
         let rgba = image.to_rgba8();
@@ -100,13 +104,10 @@ impl TextureManager {
         Ok((texture_view, sampler))
     }
 
-    pub fn get_texture_bind_group(
+    pub fn get_texture_bind_group_layout(
         &self,
         gpu_handler: Rc<RefCell<GPUHandler>>,
-        file: &str,
-    ) -> Result<BindGroup, TextureManagerError> {
-        let (texture_view, sampler) = self.load_texture(gpu_handler.clone(), file)?;
-
+    ) -> Result<BindGroupLayout, TextureManagerError> {
         let texture_bind_group_layout = gpu_handler
             .borrow_mut()
             .get_device()?
@@ -133,6 +134,18 @@ impl TextureManager {
                 ],
                 label: Some("texture_bind_group_layout"),
             });
+
+        Ok(texture_bind_group_layout)
+    }
+
+    pub fn get_texture_bind_group(
+        &self,
+        gpu_handler: Rc<RefCell<GPUHandler>>,
+        file: &str,
+    ) -> Result<BindGroup, TextureManagerError> {
+        let (texture_view, sampler) = self.load_texture(gpu_handler.clone(), file)?;
+
+        let texture_bind_group_layout = self.get_texture_bind_group_layout(gpu_handler.clone())?;
 
         let bind_group =
             gpu_handler
