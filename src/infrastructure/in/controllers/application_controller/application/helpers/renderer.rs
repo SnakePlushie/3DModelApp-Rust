@@ -281,6 +281,11 @@ impl Renderer {
                     shader_location: 1,
                     format: VertexFormat::Float32x3,
                 },
+                VertexAttribute {
+                    offset: size_of::<[f32; 6]>() as BufferAddress,
+                    shader_location: 2,
+                    format: VertexFormat::Float32x2,
+                },
             ],
         }
     }

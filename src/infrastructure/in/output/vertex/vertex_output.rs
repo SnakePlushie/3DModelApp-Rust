@@ -8,6 +8,7 @@ use crate::r#in::output::output::Output;
 pub struct VertexOutput {
     pub position: [f32; 3],
     pub color: [f32; 3],
+    pub texture_coordinates: [f32; 2],
 }
 
 impl Output for VertexOutput {}

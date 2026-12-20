@@ -15,6 +15,10 @@ impl From<Vertex> for VertexOutput {
                 vertex.get_color().g,
                 vertex.get_color().b,
             ],
+            texture_coordinates: [
+                vertex.get_texture_coordinates().u,
+                vertex.get_texture_coordinates().v,
+            ],
         }
     }
 }
