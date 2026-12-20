@@ -25,7 +25,7 @@ impl InitScene {
             }),
             Some(TextureCoordinates {
                 u: 0.4131759,
-                v: 0.99240386,
+                v: 0.00759614,
             }),
         ));
         repository.add_vertex(Vertex::new(
@@ -41,7 +41,7 @@ impl InitScene {
             }),
             Some(TextureCoordinates {
                 u: 0.0048659444,
-                v: 0.56958647,
+                v: 0.43041354,
             }),
         ));
         repository.add_vertex(Vertex::new(
@@ -57,7 +57,7 @@ impl InitScene {
             }),
             Some(TextureCoordinates {
                 u: 0.28081453,
-                v: 0.05060294,
+                v: 0.949397,
             }),
         ));
         repository.add_vertex(Vertex::new(
@@ -73,7 +73,7 @@ impl InitScene {
             }),
             Some(TextureCoordinates {
                 u: 0.85967,
-                v: 0.1526709,
+                v: 0.84732914,
             }),
         ));
         repository.add_vertex(Vertex::new(
@@ -89,7 +89,7 @@ impl InitScene {
             }),
             Some(TextureCoordinates {
                 u: 0.9414737,
-                v: 0.7347359,
+                v: 0.2652641,
             }),
         ));
 
