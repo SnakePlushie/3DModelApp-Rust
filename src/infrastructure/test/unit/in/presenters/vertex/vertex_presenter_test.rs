@@ -35,6 +35,7 @@ fn to_vertex_output_test() {
         VertexOutput {
             position: [1.0, 3.4, 0.001],
             color: [0.1, 0.004, 1.0],
+            texture_id: 9,
             texture_coordinates: [0.1, 0.004],
         }
     )
@@ -58,7 +59,8 @@ fn to_vertex_output_diversity_test() {
         vertex_ouput,
         VertexOutput {
             position: [f32::MAX, 1.0, f32::MIN],
-            color: [0.8, 0.1, 0.7],
+            color: [0.0, 0.0, 0.0],
+            texture_id: 0,
             texture_coordinates: [0.0, 0.0],
         }
     )

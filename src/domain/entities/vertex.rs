@@ -6,7 +6,7 @@ use crate::value_objects::{
 pub struct Vertex {
     position: Position,
     color: Color,
-    texture_id: u16,
+    texture_id: u32,
     texture_coordinates: TextureCoordinates,
 }
 
@@ -15,7 +15,7 @@ impl Vertex {
     pub fn new(
         position: Position,
         color: Option<Color>,
-        texture_id: Option<u16>,
+        texture_id: Option<u32>,
         texture_coordinates: Option<TextureCoordinates>,
     ) -> Self {
         Self {
@@ -42,7 +42,7 @@ impl Vertex {
     }
 
     /// Getter for the texture coordinates
-    pub fn get_texture_id(&self) -> &u16 {
+    pub fn get_texture_id(&self) -> &u32 {
         &self.texture_id
     }
 

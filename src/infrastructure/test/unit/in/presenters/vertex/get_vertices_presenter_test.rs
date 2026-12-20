@@ -59,11 +59,13 @@ fn present_diversity_test() {
             VertexOutput {
                 position: [1.0, 3.4, 0.001],
                 color: [0.1, 0.004, 1.0],
+                texture_id: 1,
                 texture_coordinates: [0.0, 0.0],
             },
             VertexOutput {
                 position: [f32::MAX, 1.0, f32::MIN],
                 color: [0.0, 0.0, 0.0],
+                texture_id: 0,
                 texture_coordinates: [0.8, 0.1],
             },
         ],
@@ -116,6 +118,7 @@ fn get_output_diversity_test() {
         value: vec![VertexOutput {
             position: [1.0, 3.4, 0.001],
             color: [0.1, 0.004, 1.0],
+            texture_id: 0,
             texture_coordinates: [24.0, 0.001],
         }],
     };
