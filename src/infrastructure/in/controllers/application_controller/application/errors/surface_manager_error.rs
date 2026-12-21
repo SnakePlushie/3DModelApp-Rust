@@ -4,7 +4,7 @@ use wgpu::CreateSurfaceError;
 
 use crate::r#in::controllers::application_controller::application::errors::gpu_handler_error::GPUHandlerError;
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub enum SurfaceManagerError {
     CreateSurfaceError(CreateSurfaceError),
     SurfaceConfigurationNotInitializedError,

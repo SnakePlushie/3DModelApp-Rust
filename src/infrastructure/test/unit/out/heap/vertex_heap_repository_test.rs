@@ -1,4 +1,6 @@
-use domain::value_objects::{color::Color, position::Position};
+use domain::value_objects::{
+    color::Color, position::Position, texture_coordinates::TextureCoordinates,
+};
 
 use super::*;
 
@@ -30,7 +32,7 @@ fn get_vertices_test() {
 }
 
 #[test]
-fn get_vertices_diversty_test() {
+fn get_vertices_diversity_test() {
     // Arrange
     let mut vertex_repository = VertexHeapRepository::new();
     let vertex = Vertex::new(
@@ -39,11 +41,9 @@ fn get_vertices_diversty_test() {
             y: 23424.2347358,
             z: -1.0,
         },
-        Color {
-            r: 0.27,
-            g: 0.8,
-            b: 0.02,
-        },
+        None,
+        None,
+        None,
     );
     vertex_repository.add_vertex(vertex.clone());
 
@@ -91,11 +91,9 @@ fn add_vertex_test() {
             y: 8.2347359,
             z: 1.0,
         },
-        Color {
-            r: 0.2,
-            g: 0.1,
-            b: 0.1,
-        },
+        None,
+        None,
+        Some(TextureCoordinates { u: 0.2, v: 0.1 }),
     );
     expected.push(new_vertex.clone());
 
@@ -117,11 +115,13 @@ fn add_vertex_diversity_test() {
             y: 8.9,
             z: 1.1,
         },
-        Color {
+        Some(Color {
             r: 0.3,
             g: 0.3,
             b: 0.64,
-        },
+        }),
+        Some(2),
+        None,
     );
     expected.push(new_vertex.clone());
 

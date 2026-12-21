@@ -3,6 +3,7 @@ use winit::event_loop::ActiveEventLoop;
 
 use crate::r#in::controllers::application_controller::application::helpers::application_manager::ApplicationManager;
 use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
+use crate::r#in::services::texture::get_textures_service::GetTexturesService;
 use crate::r#in::services::vertex::get_vertex_indices_service::GetVertexIndicesService;
 use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
 
@@ -13,6 +14,7 @@ pub struct App {
     window_event_mapper: WindowEventMapper,
     get_vertices_service: GetVerticesService,
     get_vertex_indices_service: GetVertexIndicesService,
+    get_textures_service: GetTexturesService,
 }
 
 impl App {
@@ -21,12 +23,14 @@ impl App {
         window_event_mapper: WindowEventMapper,
         get_vertices_service: GetVerticesService,
         get_vertex_indices_service: GetVertexIndicesService,
+        get_textures_service: GetTexturesService,
     ) -> Self {
         Self {
             application_manager: None,
             window_event_mapper,
             get_vertices_service,
             get_vertex_indices_service,
+            get_textures_service,
         }
     }
 
@@ -38,6 +42,11 @@ impl App {
     /// Getter for the 'get vertex indices service'
     pub fn get_get_vertex_indices_service(&self) -> GetVertexIndicesService {
         self.get_vertex_indices_service.clone()
+    }
+
+    /// Getter for the 'get vertex indices service'
+    pub fn get_get_textures_service(&self) -> GetTexturesService {
+        self.get_textures_service.clone()
     }
 
     /// Setter for a application manager

@@ -3,16 +3,20 @@ use std::{cell::RefCell, rc::Rc, sync::Arc};
 use log::info;
 use winit::window::Window;
 
-use crate::r#in::controllers::application_controller::application::helpers::r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait;
-use crate::r#in::services::vertex::get_vertex_indices_service::GetVertexIndicesService;
-use crate::r#in::services::vertex::get_vertices_service::GetVerticesService;
-use crate::r#in::{
-    controllers::application_controller::application::{
-        errors::application_manager_error::ApplicationManagerError,
-        helpers::{
-            gpu_handler::GPUHandler, renderer::Renderer, surface_manager::SurfaceManager,
-            window_manager::WindowManager,
-        },
+use crate::r#in::controllers::application_controller::application::{
+    errors::application_manager_error::ApplicationManagerError,
+    helpers::{
+        gpu_handler::GPUHandler, renderer::Renderer, surface_manager::SurfaceManager,
+        texture_manager::TextureManager,
+        r#trait::application_manager_trait::ApplicationManager as ApplicationManagerTrait,
+        window_manager::WindowManager,
+    },
+};
+use crate::r#in::services::{
+    texture::get_textures_service::GetTexturesService,
+    vertex::{
+        get_vertex_indices_service::GetVertexIndicesService,
+        get_vertices_service::GetVerticesService,
     },
 };
 
@@ -35,6 +39,7 @@ impl ApplicationManager {
         window: Arc<Window>,
         get_vertices_service: GetVerticesService,
         get_vertex_indices_service: GetVertexIndicesService,
+        get_textures_service: GetTexturesService,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
@@ -61,11 +66,15 @@ impl ApplicationManager {
 
         surface_manager.borrow_mut().init_surface_configuration()?;
 
+        let texture_manager = Rc::new(RefCell::new(TextureManager));
+
         let renderer = Renderer::new(
             gpu_handler,
-            Rc::clone(&surface_manager),
+            surface_manager,
+            texture_manager,
             get_vertices_service,
             get_vertex_indices_service,
+            get_textures_service,
         )?;
 
         Ok((renderer, window_manager))

@@ -20,10 +20,12 @@ fn start() -> Result<(), EventLoopError> {
         Factory::get_window_event_mapper(),
         Factory::get_vertices_service(),
         Factory::get_vertex_indices_service(),
+        Factory::get_textures_service(),
     );
 
     let vertex_repository = Factory::get_vertex_repository();
-    InitScene::init(vertex_repository);
+    let texture_repository = Factory::get_texture_repository();
+    InitScene::init(vertex_repository, texture_repository);
 
     event_loop.run_app(&mut app)?;
 

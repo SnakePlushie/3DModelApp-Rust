@@ -2,7 +2,7 @@ use std::fmt::Display;
 
 use wgpu::{RequestAdapterError, RequestDeviceError};
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub enum GPUHandlerError {
     RequestAdapterError(RequestAdapterError),
     RequestDeviceError(RequestDeviceError),

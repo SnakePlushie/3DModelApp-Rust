@@ -5,16 +5,27 @@ use infrastructure::{
         controllers::application_controller::application::mappers::{
             key_mapper::KeyMapper, window_event_mapper::WindowEventMapper,
         },
-        presenters::vertex::{
-            get_vertex_indices_presenter::GetVertexIndicesPresenter,
-            get_vertices_presenter::GetVerticesPresenter,
+        presenters::{
+            texture::get_textures_presenter::GetTexturesPresenter,
+            vertex::{
+                get_vertex_indices_presenter::GetVertexIndicesPresenter,
+                get_vertices_presenter::GetVerticesPresenter,
+            },
         },
-        services::vertex::{
-            get_vertex_indices_service::{GetVertexIndicesService, GetVertexIndicesUseCase},
-            get_vertices_service::{GetVerticesService, GetVerticesUseCase},
+        services::{
+            texture::{
+                get_textures_service::GetTexturesService, get_textures_service::GetTexturesUseCase,
+            },
+            vertex::{
+                get_vertex_indices_service::{GetVertexIndicesService, GetVertexIndicesUseCase},
+                get_vertices_service::{GetVerticesService, GetVerticesUseCase},
+            },
         },
     },
-    out::heap::vertex_heap_repository::VertexHeapRepository,
+    out::heap::{
+        texture_heap_repository::TextureHeapRepository,
+        vertex_heap_repository::VertexHeapRepository,
+    },
 };
 
 pub struct Factory;
@@ -33,9 +44,12 @@ impl Factory {
 thread_local! {
     static VERTEX_REPOSITORY: Rc<RefCell<VertexHeapRepository>> =
         Rc::new(RefCell::new(VertexHeapRepository::new()));
+    static TEXTURE_REPOSITORY: Rc<RefCell<TextureHeapRepository>> =
+        Rc::new(RefCell::new(TextureHeapRepository::new()));
 }
 
 impl Factory {
+    // Vertex
     pub fn get_vertex_repository() -> Rc<RefCell<VertexHeapRepository>> {
         VERTEX_REPOSITORY.with(Rc::clone)
     }
@@ -69,6 +83,26 @@ impl Factory {
         GetVertexIndicesService::new(
             Self::get_vertex_indices_use_case(Self::get_vertex_repository()),
             Self::get_vertex_indices_presenter(),
+        )
+    }
+
+    // Texture
+    pub fn get_texture_repository() -> Rc<RefCell<TextureHeapRepository>> {
+        TEXTURE_REPOSITORY.with(Rc::clone)
+    }
+
+    fn get_textures_use_case(repository: Rc<RefCell<TextureHeapRepository>>) -> GetTexturesUseCase {
+        GetTexturesUseCase::new(repository)
+    }
+
+    fn get_textures_presenter() -> GetTexturesPresenter {
+        GetTexturesPresenter::new()
+    }
+
+    pub fn get_textures_service() -> GetTexturesService {
+        GetTexturesService::new(
+            Self::get_textures_use_case(Self::get_texture_repository()),
+            Self::get_textures_presenter(),
         )
     }
 }

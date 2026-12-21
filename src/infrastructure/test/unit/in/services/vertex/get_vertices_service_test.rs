@@ -4,7 +4,7 @@ use super::*;
 use application::interfaces::r#in::presenter_core::Presenter as PresenterCore;
 use mockall::mock;
 
-// Need to mock the presenter to chooose the if the result is Ok or Err
+// Need to mock the presenter to choose the if the result is Ok or Err
 mock! {
     GetVerticesPresenter<GetVerticesDto> {}
 

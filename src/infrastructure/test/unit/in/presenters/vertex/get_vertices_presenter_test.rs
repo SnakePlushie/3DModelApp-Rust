@@ -1,6 +1,6 @@
 use domain::{
     entities::vertex::Vertex,
-    value_objects::{color::Color, position::Position},
+    value_objects::{color::Color, position::Position, texture_coordinates::TextureCoordinates},
 };
 
 use super::*;
@@ -36,7 +36,7 @@ fn present_diversity_test() {
         y: 3.4,
         z: 0.001,
     };
-    let color1 = Color {
+    let color = Color {
         r: 0.1,
         g: 0.004,
         b: 1.0,
@@ -46,13 +46,10 @@ fn present_diversity_test() {
         y: 1.0,
         z: f32::MIN,
     };
-    let color2 = Color {
-        r: 0.8,
-        g: 0.1,
-        b: 0.7,
-    };
-    let vertex1 = Vertex::new(position1, color1);
-    let vertex2 = Vertex::new(position2, color2);
+    let texture_id = 1;
+    let texture_coordinates = TextureCoordinates { u: 0.8, v: 0.1 };
+    let vertex1 = Vertex::new(position1, Some(color), Some(texture_id), None);
+    let vertex2 = Vertex::new(position2, None, None, Some(texture_coordinates));
     let mut presenter = GetVerticesPresenter::new();
     let dto = GetVerticesDto {
         vertices: vec![vertex1, vertex2],
@@ -62,10 +59,14 @@ fn present_diversity_test() {
             VertexOutput {
                 position: [1.0, 3.4, 0.001],
                 color: [0.1, 0.004, 1.0],
+                texture_id: 1,
+                texture_coordinates: [0.0, 0.0],
             },
             VertexOutput {
                 position: [f32::MAX, 1.0, f32::MIN],
-                color: [0.8, 0.1, 0.7],
+                color: [0.0, 0.0, 0.0],
+                texture_id: 0,
+                texture_coordinates: [0.8, 0.1],
             },
         ],
     });
@@ -106,7 +107,8 @@ fn get_output_diversity_test() {
         g: 0.004,
         b: 1.0,
     };
-    let vertex = Vertex::new(position, color);
+    let texture_coordinates = TextureCoordinates { u: 24.0, v: 0.001 };
+    let vertex = Vertex::new(position, Some(color), None, Some(texture_coordinates));
 
     let dto = GetVerticesDto {
         vertices: vec![vertex],
@@ -116,6 +118,8 @@ fn get_output_diversity_test() {
         value: vec![VertexOutput {
             position: [1.0, 3.4, 0.001],
             color: [0.1, 0.004, 1.0],
+            texture_id: 0,
+            texture_coordinates: [24.0, 0.001],
         }],
     };
     presenter.present(dto);
