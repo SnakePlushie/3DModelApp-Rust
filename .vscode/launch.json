@@ -2,12 +2,13 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Debug 3DApp",
       "type": "lldb",
       "request": "launch",
-      "name": "Debug Rust",
       "program": "${workspaceFolder}/target/debug/modelApp",
       "args": [],
-      "cwd": "${workspaceFolder}"
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build 3DApp"
     }
   ]
 }
