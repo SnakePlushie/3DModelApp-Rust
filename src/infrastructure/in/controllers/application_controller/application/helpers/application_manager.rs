@@ -12,8 +12,12 @@ use crate::r#in::controllers::application_controller::application::{
         window_manager::WindowManager,
     },
 };
-use crate::r#in::services::vertex::{
-    get_vertex_indices_service::GetVertexIndicesService, get_vertices_service::GetVerticesService,
+use crate::r#in::services::{
+    texture::get_textures_service::GetTexturesService,
+    vertex::{
+        get_vertex_indices_service::GetVertexIndicesService,
+        get_vertices_service::GetVerticesService,
+    },
 };
 
 pub struct ApplicationManager {
@@ -35,6 +39,7 @@ impl ApplicationManager {
         window: Arc<Window>,
         get_vertices_service: GetVerticesService,
         get_vertex_indices_service: GetVertexIndicesService,
+        get_textures_service: GetTexturesService,
     ) -> Result<(Renderer, Rc<RefCell<WindowManager>>), ApplicationManagerError> {
         info!("New application manager");
 
@@ -69,6 +74,7 @@ impl ApplicationManager {
             texture_manager,
             get_vertices_service,
             get_vertex_indices_service,
+            get_textures_service,
         )?;
 
         Ok((renderer, window_manager))

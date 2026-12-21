@@ -9,6 +9,7 @@ pub enum TextureManagerError {
     IOError(Error),
     ImageError(ImageError),
     GPUHandlerError(GPUHandlerError),
+    TextureDimensionsMismatchError,
 }
 
 impl Display for TextureManagerError {
@@ -22,6 +23,9 @@ impl Display for TextureManagerError {
             }
             Self::GPUHandlerError(error) => {
                 write!(f, "GPUHandlerError: {}", error.to_string())
+            }
+            Self::TextureDimensionsMismatchError => {
+                write!(f, "Texture dimensions should all the same")
             }
         }
     }
@@ -65,5 +69,11 @@ mod tests {
             error.to_string(),
             "GPUHandlerError: GPU Handler was not initialized"
         );
+    }
+
+    #[test]
+    fn texture_dimensions_mismatch_error_to_string_test() {
+        let error = TextureManagerError::TextureDimensionsMismatchError;
+        assert_eq!(error.to_string(), "Texture dimensions should all the same");
     }
 }

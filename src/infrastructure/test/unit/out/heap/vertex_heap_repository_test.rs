@@ -32,7 +32,7 @@ fn get_vertices_test() {
 }
 
 #[test]
-fn get_vertices_diversty_test() {
+fn get_vertices_diversity_test() {
     // Arrange
     let mut vertex_repository = VertexHeapRepository::new();
     let vertex = Vertex::new(

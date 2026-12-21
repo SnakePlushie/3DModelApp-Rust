@@ -8,7 +8,7 @@ use crate::r#in::controllers::application_controller::application::errors::gpu_h
 
 pub struct GPUHandler {
     instance: Instance, // Entry point to the GPU API. Manages GPU instances and adapters. Discovers and manages GPU backends.
-    adapter: Option<Adapter>, // physical GPU
+    adapter: Option<Adapter>, // Physical GPU
     device: Option<Device>, // GPU functionality gate
     queue: Option<Queue>, // Rendering queue
 }
@@ -18,9 +18,6 @@ impl GPUHandler {
     pub fn new() -> Self {
         // Handle to our GPU / instance of WGPU
         let instance = Self::init_wgpu_instance();
-
-        // Handle of Graphic card, get info about it
-        // let adapter = Self::get_gpu_adapter(&instance, &surface).await?;
 
         Self {
             instance,
@@ -88,7 +85,7 @@ impl GPUHandler {
         &self.instance
     }
 
-    /// Getter for gpu adapter = physical GPU reprensentation
+    /// Getter for gpu adapter = physical GPU representation
     pub fn get_gpu_adapter(&self) -> Result<&Adapter, GPUHandlerError> {
         match &self.adapter {
             Some(adapter) => Ok(adapter),

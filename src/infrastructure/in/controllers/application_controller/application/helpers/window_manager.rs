@@ -32,6 +32,7 @@ impl WindowManager {
         Ok(())
     }
 
+    /// Getter for window size
     pub fn get_size(&self) -> PhysicalSize<u32> {
         self.window.inner_size()
     }
@@ -39,7 +40,6 @@ impl WindowManager {
     /// Request close the window
     pub fn request_close(&mut self) {
         self.close_requested = true;
-        // self.window.request_redraw();
     }
 
     /// Getter for close request

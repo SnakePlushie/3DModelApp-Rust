@@ -7,7 +7,7 @@ use winit::{
     application::ApplicationHandler, event::*, event_loop::ActiveEventLoop, window::Window,
 };
 
-/// Implmentation for the application (handle thrown events)
+/// Implementation for the application (handle thrown events)
 impl ApplicationHandler<ApplicationManager> for App
 where
     ApplicationManager: 'static,
@@ -18,11 +18,12 @@ where
 
         let window = Arc::new(event_loop.create_window(window_attributes).unwrap());
 
-        // We use pollster to await the window creation
+        // Pollster = await window creation
         let result = pollster::block_on(ApplicationManager::create(
             window,
             self.get_get_vertices_service(),
             self.get_get_vertex_indices_service(),
+            self.get_get_textures_service(),
         ));
 
         let (renderer, window_manager) = match result {
